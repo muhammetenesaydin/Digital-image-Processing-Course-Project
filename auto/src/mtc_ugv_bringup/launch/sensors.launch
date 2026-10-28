@@ -1,6 +1,7 @@
 <launch>
-    <!-- Tüm Sensörler (ZED + Arka LiDAR + Pixhawk Dahili GPS/IMU) -->
+    <!-- Tüm Sensörler (Pixhawk Dahili GPS/IMU + LiDAR + ZED Kamera) -->
     <include file="$(find mtc_ugv_bringup)/launch/pixhawk.launch" />
+    <include file="$(find mtc_ugv_bringup)/launch/lidar.launch" />
     <!-- <include file="$(find mtc_ugv_bringup)/launch/zed.launch" /> -->
     <!-- <include file="$(find mtc_ugv_bringup)/launch/rear_lidar.launch" /> -->
 </launch>

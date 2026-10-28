@@ -1,0 +1,29 @@
+# ====================================================
+# MTC UGV Navigasyon ve Engelden Kaçma Parametreleri
+# ====================================================
+
+# Konular (Topics)
+scan_topic: "/scan"
+odom_topic: "/mavros/local_position/odom"
+gps_topic: "/mavros/global_position/global"
+goal_topic: "/mission/goal"
+cmd_vel_topic: "/cmd_vel/auto"
+
+# Sürüş ve Hız Parametreleri
+waypoint_tolerance: 1.5       # Şartname toleransı (metre)
+target_speed: 1.2             # Normal seyir hızı (m/s)
+min_speed: 0.35               # Engel manevrasında inilecek minimum hız (m/s)
+max_angular_speed: 1.2        # Maksimum dönüş hızı (rad/s)
+kp_heading: 1.5               # Hedefe yönelme oransal kazancı
+kp_avoid: 2.2                 # Engelden kaçma itme kuvveti kazancı
+
+# LiDAR Engel Algılama & Kaçma Eşikleri (Metre)
+obstacle_safety_dist: 2.5     # Engelden kaçışın başladığı emniyet menzili (m)
+obstacle_critical_dist: 0.9   # Hızın düşürüldüğü ve sert kaçış yapılan kritik menzil (m)
+obstacle_stop_dist: 0.45      # Çarpışmayı önlemek için acil durma menzili (m)
+
+# Araç Şasesi Filtresi (Kendi gövdesini engel sanmaması için)
+robot_front_limit: 0.45       # Ön tampon sınırı (m)
+robot_back_limit: -0.45       # Arka tampon sınırı (m)
+robot_half_width: 0.30        # Gövde yarı genişliği (m)
+
