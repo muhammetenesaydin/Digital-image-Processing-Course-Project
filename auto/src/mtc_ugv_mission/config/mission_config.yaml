@@ -1,0 +1,13 @@
+# Yarışma Waypoint Koordinatları (Temsili / Yarışma Günü Girilecek)
+wp1:
+  lat: 30.054210
+  lon: 31.341230
+wp2:
+  lat: 30.054520
+  lon: 31.341550
+wp3:
+  lat: 30.054800
+  lon: 31.341800
+
+total_mission_timeout_sec: 480.0  # Şartname limiti: 8 dakika (480 sn)
+face_search_timeout_sec: 35.0     # Şartname limiti: 45 sn

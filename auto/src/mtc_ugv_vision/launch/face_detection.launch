@@ -1,0 +1,5 @@
+<launch>
+    <node name="face_detector" pkg="mtc_ugv_vision" type="face_detector_node.py" output="screen">
+        <param name="image_topic" value="/zed/zed_node/left/image_rect_color" />
+    </node>
+</launch>

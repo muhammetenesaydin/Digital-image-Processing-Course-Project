@@ -1,0 +1,6 @@
+<launch>
+    <!-- Pixhawk MAVROS Kontrol Köprüsü -->
+    <node name="pixhawk_bridge" pkg="mtc_ugv_control" type="pixhawk_bridge_node" output="screen">
+        <rosparam command="load" file="$(find mtc_ugv_control)/config/pixhawk_params.yaml" />
+    </node>
+</launch>

@@ -1,0 +1,5 @@
+<launch>
+    <node name="mission_manager" pkg="mtc_ugv_mission" type="mission_manager_node.py" output="screen">
+        <rosparam command="load" file="$(find mtc_ugv_mission)/config/mission_config.yaml" />
+    </node>
+</launch>

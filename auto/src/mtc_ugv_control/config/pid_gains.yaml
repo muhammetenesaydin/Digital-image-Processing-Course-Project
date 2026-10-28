@@ -1,0 +1,6 @@
+# PID Velocity Control Parameters
+p_gain: 1.5
+i_gain: 0.05
+d_gain: 0.1
+max_rpm: 300.0
+min_rpm: -300.0

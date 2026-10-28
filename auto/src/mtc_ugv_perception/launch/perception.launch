@@ -1,0 +1,11 @@
+<launch>
+    <!-- 1. ZED Kamera ile Şerit Tespit Düğümü -->
+    <node name="lane_detector_node" pkg="mtc_ugv_perception" type="lane_detector_node" output="screen">
+        <rosparam command="load" file="$(find mtc_ugv_perception)/config/perception_params.yaml" />
+    </node>
+
+    <!-- 2. LiDAR ile Engel Tespit Düğümü -->
+    <node name="obstacle_detector_node" pkg="mtc_ugv_perception" type="obstacle_detector_node" output="screen">
+        <rosparam command="load" file="$(find mtc_ugv_perception)/config/perception_params.yaml" />
+    </node>
+</launch>

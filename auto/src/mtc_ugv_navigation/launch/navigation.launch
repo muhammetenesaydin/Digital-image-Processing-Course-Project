@@ -1,0 +1,14 @@
+<launch>
+    <!-- 1. Şerit ve LiDAR Füzyonlu Ortak Maliyet Haritası (Costmap) -->
+    <node name="costmap_node" pkg="mtc_ugv_navigation" type="costmap_node" output="screen">
+        <param name="map_width" value="160" />
+        <param name="map_height" value="160" />
+        <param name="resolution" value="0.1" />
+        <param name="inflation_radius" value="0.45" />
+    </node>
+
+    <!-- 2. Waypoint Takip Düğümü -->
+    <node name="waypoint_follower_node" pkg="mtc_ugv_navigation" type="waypoint_follower_node" output="screen">
+        <param name="waypoint_tolerance" value="1.5" />
+    </node>
+</launch>

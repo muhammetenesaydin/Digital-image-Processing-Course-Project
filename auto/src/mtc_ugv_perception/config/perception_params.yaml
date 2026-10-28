@@ -1,0 +1,20 @@
+# Kamera & LiDAR Konuları
+camera_topic: "/zed/zed_node/left/image_rect_color"
+scan_topic: "/scan"
+rear_scan_topic: "/rear_scan"
+
+# Şerit Filtreleme (Beyaz ve Sarı şeritler)
+white_val_min: 190
+white_sat_max: 60
+camera_height: 0.50
+camera_pitch_deg: 15.0
+max_detection_dist: 8.0
+
+# LiDAR Engel Parametreleri
+min_range: 0.15
+max_range: 15.0
+
+# Araç Şasesi Filtresi (Kendi gövdesini engel görmemesi için)
+robot_length_front: 0.45
+robot_length_back: -0.45
+robot_width: 0.60

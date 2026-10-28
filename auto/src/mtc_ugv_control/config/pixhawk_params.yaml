@@ -1,0 +1,14 @@
+# Pixhawk ve Kontrol Parametreleri
+mavros_cmd_topic: "/mavros/setpoint_velocity/cmd_vel_unstamped"
+mavros_state_topic: "/mavros/state"
+mavros_battery_topic: "/mavros/battery"
+mavros_odom_topic: "/mavros/local_position/odom"
+
+# Şartname Hız Limitleri (Bölüm 3)
+min_linear_speed: 0.55  # ~2.0 km/h (minimum hız)
+max_linear_speed: 2.77  # ~10.0 km/h (maksimum hız)
+max_angular_speed: 1.5  # rad/s
+
+# Güvenlik ve Mux
+cmd_timeout_sec: 0.5    # 500ms içinde komut gelmezse aracı durdur
+prefer_rc_manual: true  # RC kumanda hareket ettirildiğinde otonomu devreden çıkar

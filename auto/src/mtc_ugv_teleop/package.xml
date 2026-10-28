@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>mtc_ugv_teleop</name>
+  <version>1.0.0</version>
+  <description>2.4GHz Remote Control Teleop and Telemetry Publisher (Priority 8 & 9)</description>
+  <maintainer email="team@mtc.edu.eg">MTC UGV Team</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>roscpp</depend>
+  <depend>rospy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+</package>

@@ -1,0 +1,24 @@
+{
+    "ROS2.distro": "humble",
+    "python.autoComplete.extraPaths": [
+        "/home/enes/ros2_ws/install/robotis_interfaces/local/lib/python3.10/dist-packages",
+        "/home/enes/ros2_ws/install/open_manipulator_teleop/lib/python3.10/site-packages",
+        "/home/enes/ros2_ws/install/open_manipulator_msgs/local/lib/python3.10/dist-packages",
+        "/home/enes/ros2_ws/install/open_manipulator_bringup/lib/python3.10/site-packages",
+        "/home/enes/ros2_ws/install/my_robot_controller/lib/python3.10/site-packages",
+        "/home/enes/ros2_ws/install/mr3_mini_driver/lib/python3.10/site-packages",
+        "/opt/ros/humble/lib/python3.10/site-packages",
+        "/opt/ros/humble/local/lib/python3.10/dist-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/enes/ros2_ws/install/robotis_interfaces/local/lib/python3.10/dist-packages",
+        "/home/enes/ros2_ws/install/open_manipulator_teleop/lib/python3.10/site-packages",
+        "/home/enes/ros2_ws/install/open_manipulator_msgs/local/lib/python3.10/dist-packages",
+        "/home/enes/ros2_ws/install/open_manipulator_bringup/lib/python3.10/site-packages",
+        "/home/enes/ros2_ws/install/my_robot_controller/lib/python3.10/site-packages",
+        "/home/enes/ros2_ws/install/mr3_mini_driver/lib/python3.10/site-packages",
+        "/opt/ros/humble/lib/python3.10/site-packages",
+        "/opt/ros/humble/local/lib/python3.10/dist-packages"
+    ],
+    "cmake.sourceDirectory": "/home/enes/Desktop/ika_enes/otonomi"
+}

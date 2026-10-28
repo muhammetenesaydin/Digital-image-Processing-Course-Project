@@ -1,0 +1,5167 @@
+<sdf version='1.10'>
+  <world name='rover_pist'>
+    <physics name='1ms' type='ignored'>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+    <plugin name='gz::sim::systems::Physics' filename='gz-sim-physics-system'/>
+    <plugin name='gz::sim::systems::UserCommands' filename='gz-sim-user-commands-system'/>
+    <plugin name='gz::sim::systems::SceneBroadcaster' filename='gz-sim-scene-broadcaster-system'/>
+    <plugin name='gz::sim::systems::Sensors' filename='gz-sim-sensors-system'>
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin name='gz::sim::systems::Imu' filename='gz-sim-imu-system'/>
+    <plugin name='gz::sim::systems::Magnetometer' filename='gz-sim-magnetometer-system'/>
+    <plugin name='gz::sim::systems::NavSat' filename='gz-sim-navsat-system'/>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>-35.3632621</latitude_deg>
+      <longitude_deg>149.1652374</longitude_deg>
+      <elevation>10.0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <gravity>0 0 -9.8000000000000007</gravity>
+    <magnetic_field>5.5644999999999998e-06 2.2875799999999999e-05 -4.2388400000000002e-05</magnetic_field>
+    <atmosphere type='adiabatic'/>
+    <scene>
+      <ambient>0.400000006 0.400000006 0.400000006 1</ambient>
+      <background>0.699999988 0.699999988 0.699999988 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <model name='asphalt'>
+      <static>true</static>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>120 90</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>120 90</size>
+            </plane>
+          </geometry>
+          <pose>0 0 0.0015 0 0 0</pose>
+          <material>
+            <ambient>0.349999994 0.349999994 0.370000005 1</ambient>
+            <diffuse>0.349999994 0.349999994 0.370000005 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <pose>0 0 0 0 0 0</pose>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_1'>
+      <static>true</static>
+      <pose>0 -17 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>38 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_2'>
+      <static>true</static>
+      <pose>-27 0 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.080000000000000002 18 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_3'>
+      <static>true</static>
+      <pose>27 0 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.080000000000000002 18 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_4'>
+      <static>true</static>
+      <pose>-15.48 17 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>7.04 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_5'>
+      <static>true</static>
+      <pose>15.48 17 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>7.04 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_6'>
+      <static>true</static>
+      <pose>0 -13 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>38 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_7'>
+      <static>true</static>
+      <pose>-23 0 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.080000000000000002 18 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_8'>
+      <static>true</static>
+      <pose>23 0 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.080000000000000002 18 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_9'>
+      <static>true</static>
+      <pose>-15.48 13 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>7.04 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='line_10'>
+      <static>true</static>
+      <pose>15.48 13 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>7.04 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='arc_outer_ne'>
+      <static>true</static>
+      <pose>19 9 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v0'>
+          <pose>7.9945180000000002 0.209344 0 0 0 1.596976</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v1'>
+          <pose>7.9726059999999999 0.62745799999999996 0 0 0 1.6493359999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v2'>
+          <pose>7.9288410000000002 1.043852 0 0 0 1.7016960000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v3'>
+          <pose>7.8633439999999997 1.4573849999999999 0 0 0 1.7540559999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v4'>
+          <pose>7.776294 1.8669230000000001 0 0 0 1.8064160000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v5'>
+          <pose>7.667929 2.271344 0 0 0 1.858776</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v6'>
+          <pose>7.5385479999999996 2.66954 0 0 0 1.9111359999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v7'>
+          <pose>7.3885040000000002 3.0604179999999999 0 0 0 1.963495</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v8'>
+          <pose>7.2182079999999997 3.4429090000000002 0 0 0 2.0158550000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v9'>
+          <pose>7.0281279999999997 3.8159619999999999 0 0 0 2.0682149999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v10'>
+          <pose>6.818784 4.1785560000000004 0 0 0 2.1205750000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v11'>
+          <pose>6.5907499999999999 4.5296969999999996 0 0 0 2.1729349999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v12'>
+          <pose>6.344652 4.8684229999999999 0 0 0 2.225295</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v13'>
+          <pose>6.0811630000000001 5.1938040000000001 0 0 0 2.2776550000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v14'>
+          <pose>5.8010060000000001 5.50495 0 0 0 2.3300149999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v15'>
+          <pose>5.50495 5.8010060000000001 0 0 0 2.382374</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v16'>
+          <pose>5.1938040000000001 6.0811630000000001 0 0 0 2.4347340000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v17'>
+          <pose>4.8684229999999999 6.344652 0 0 0 2.4870939999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v18'>
+          <pose>4.5296969999999996 6.5907499999999999 0 0 0 2.5394540000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v19'>
+          <pose>4.1785560000000004 6.818784 0 0 0 2.5918139999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v20'>
+          <pose>3.8159619999999999 7.0281279999999997 0 0 0 2.644174</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v21'>
+          <pose>3.4429090000000002 7.2182079999999997 0 0 0 2.6965340000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v22'>
+          <pose>3.0604179999999999 7.3885040000000002 0 0 0 2.7488939999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v23'>
+          <pose>2.66954 7.5385479999999996 0 0 0 2.801253</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v24'>
+          <pose>2.271344 7.667929 0 0 0 2.8536130000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v25'>
+          <pose>1.8669230000000001 7.776294 0 0 0 2.9059729999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v26'>
+          <pose>1.4573849999999999 7.8633439999999997 0 0 0 2.9583330000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v27'>
+          <pose>1.043852 7.9288410000000002 0 0 0 3.0106929999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v28'>
+          <pose>0.62745799999999996 7.9726059999999999 0 0 0 3.063053</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v29'>
+          <pose>0.209344 7.9945180000000002 0 0 0 3.1154130000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <enable_wind>false</enable_wind>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='arc_inner_ne'>
+      <static>true</static>
+      <pose>19 9 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v0'>
+          <pose>3.9972590000000001 0.104672 0 0 0 1.596976</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v1'>
+          <pose>3.9863029999999999 0.31372899999999998 0 0 0 1.6493359999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v2'>
+          <pose>3.9644200000000001 0.521926 0 0 0 1.7016960000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v3'>
+          <pose>3.9316719999999998 0.72869200000000001 0 0 0 1.7540559999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v4'>
+          <pose>3.888147 0.93346099999999999 0 0 0 1.8064160000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v5'>
+          <pose>3.8339650000000001 1.135672 0 0 0 1.858776</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v6'>
+          <pose>3.7692739999999998 1.33477 0 0 0 1.9111359999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v7'>
+          <pose>3.6942520000000001 1.5302089999999999 0 0 0 1.963495</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v8'>
+          <pose>3.6091039999999999 1.721454 0 0 0 2.0158550000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v9'>
+          <pose>3.5140639999999999 1.9079809999999999 0 0 0 2.0682149999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v10'>
+          <pose>3.409392 2.0892780000000002 0 0 0 2.1205750000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v11'>
+          <pose>3.2953749999999999 2.2648489999999999 0 0 0 2.1729349999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v12'>
+          <pose>3.172326 2.4342109999999999 0 0 0 2.225295</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v13'>
+          <pose>3.0405820000000001 2.596902 0 0 0 2.2776550000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v14'>
+          <pose>2.9005030000000001 2.752475 0 0 0 2.3300149999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v15'>
+          <pose>2.752475 2.9005030000000001 0 0 0 2.382374</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v16'>
+          <pose>2.596902 3.0405820000000001 0 0 0 2.4347340000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v17'>
+          <pose>2.4342109999999999 3.172326 0 0 0 2.4870939999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v18'>
+          <pose>2.2648489999999999 3.2953749999999999 0 0 0 2.5394540000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v19'>
+          <pose>2.0892780000000002 3.409392 0 0 0 2.5918139999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v20'>
+          <pose>1.9079809999999999 3.5140639999999999 0 0 0 2.644174</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v21'>
+          <pose>1.721454 3.6091039999999999 0 0 0 2.6965340000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v22'>
+          <pose>1.5302089999999999 3.6942520000000001 0 0 0 2.7488939999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v23'>
+          <pose>1.33477 3.7692739999999998 0 0 0 2.801253</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v24'>
+          <pose>1.135672 3.8339650000000001 0 0 0 2.8536130000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v25'>
+          <pose>0.93346099999999999 3.888147 0 0 0 2.9059729999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v26'>
+          <pose>0.72869200000000001 3.9316719999999998 0 0 0 2.9583330000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v27'>
+          <pose>0.521926 3.9644200000000001 0 0 0 3.0106929999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v28'>
+          <pose>0.31372899999999998 3.9863029999999999 0 0 0 3.063053</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v29'>
+          <pose>0.104672 3.9972590000000001 0 0 0 3.1154130000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <enable_wind>false</enable_wind>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='arc_outer_nw'>
+      <static>true</static>
+      <pose>-19 9 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v0'>
+          <pose>-0.209344 7.9945180000000002 0 0 0 -3.1154130000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v1'>
+          <pose>-0.62745799999999996 7.9726059999999999 0 0 0 -3.063053</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v2'>
+          <pose>-1.043852 7.9288410000000002 0 0 0 -3.0106929999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v3'>
+          <pose>-1.4573849999999999 7.8633439999999997 0 0 0 -2.9583330000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v4'>
+          <pose>-1.8669230000000001 7.776294 0 0 0 -2.9059729999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v5'>
+          <pose>-2.271344 7.667929 0 0 0 -2.8536130000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v6'>
+          <pose>-2.66954 7.5385479999999996 0 0 0 -2.801253</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v7'>
+          <pose>-3.0604179999999999 7.3885040000000002 0 0 0 -2.7488939999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v8'>
+          <pose>-3.4429090000000002 7.2182079999999997 0 0 0 -2.6965340000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v9'>
+          <pose>-3.8159619999999999 7.0281279999999997 0 0 0 -2.644174</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v10'>
+          <pose>-4.1785560000000004 6.818784 0 0 0 -2.5918139999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v11'>
+          <pose>-4.5296969999999996 6.5907499999999999 0 0 0 -2.5394540000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v12'>
+          <pose>-4.8684229999999999 6.344652 0 0 0 -2.4870939999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v13'>
+          <pose>-5.1938040000000001 6.0811630000000001 0 0 0 -2.4347340000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v14'>
+          <pose>-5.50495 5.8010060000000001 0 0 0 -2.382374</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v15'>
+          <pose>-5.8010060000000001 5.50495 0 0 0 -2.3300149999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v16'>
+          <pose>-6.0811630000000001 5.1938040000000001 0 0 0 -2.2776550000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v17'>
+          <pose>-6.344652 4.8684229999999999 0 0 0 -2.225295</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v18'>
+          <pose>-6.5907499999999999 4.5296969999999996 0 0 0 -2.1729349999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v19'>
+          <pose>-6.818784 4.1785560000000004 0 0 0 -2.1205750000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v20'>
+          <pose>-7.0281279999999997 3.8159619999999999 0 0 0 -2.0682149999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v21'>
+          <pose>-7.2182079999999997 3.4429090000000002 0 0 0 -2.0158550000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v22'>
+          <pose>-7.3885040000000002 3.0604179999999999 0 0 0 -1.963495</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v23'>
+          <pose>-7.5385479999999996 2.66954 0 0 0 -1.9111359999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v24'>
+          <pose>-7.667929 2.271344 0 0 0 -1.858776</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v25'>
+          <pose>-7.776294 1.8669230000000001 0 0 0 -1.8064160000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v26'>
+          <pose>-7.8633439999999997 1.4573849999999999 0 0 0 -1.7540559999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v27'>
+          <pose>-7.9288410000000002 1.043852 0 0 0 -1.7016960000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v28'>
+          <pose>-7.9726059999999999 0.62745799999999996 0 0 0 -1.6493359999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v29'>
+          <pose>-7.9945180000000002 0.209344 0 0 0 -1.596976</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <enable_wind>false</enable_wind>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='arc_inner_nw'>
+      <static>true</static>
+      <pose>-19 9 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v0'>
+          <pose>-0.104672 3.9972590000000001 0 0 0 -3.1154130000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v1'>
+          <pose>-0.31372899999999998 3.9863029999999999 0 0 0 -3.063053</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v2'>
+          <pose>-0.521926 3.9644200000000001 0 0 0 -3.0106929999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v3'>
+          <pose>-0.72869200000000001 3.9316719999999998 0 0 0 -2.9583330000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v4'>
+          <pose>-0.93346099999999999 3.888147 0 0 0 -2.9059729999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v5'>
+          <pose>-1.135672 3.8339650000000001 0 0 0 -2.8536130000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v6'>
+          <pose>-1.33477 3.7692739999999998 0 0 0 -2.801253</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v7'>
+          <pose>-1.5302089999999999 3.6942520000000001 0 0 0 -2.7488939999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v8'>
+          <pose>-1.721454 3.6091039999999999 0 0 0 -2.6965340000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v9'>
+          <pose>-1.9079809999999999 3.5140639999999999 0 0 0 -2.644174</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v10'>
+          <pose>-2.0892780000000002 3.409392 0 0 0 -2.5918139999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v11'>
+          <pose>-2.2648489999999999 3.2953749999999999 0 0 0 -2.5394540000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v12'>
+          <pose>-2.4342109999999999 3.172326 0 0 0 -2.4870939999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v13'>
+          <pose>-2.596902 3.0405820000000001 0 0 0 -2.4347340000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v14'>
+          <pose>-2.752475 2.9005030000000001 0 0 0 -2.382374</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v15'>
+          <pose>-2.9005030000000001 2.752475 0 0 0 -2.3300149999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v16'>
+          <pose>-3.0405820000000001 2.596902 0 0 0 -2.2776550000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v17'>
+          <pose>-3.172326 2.4342109999999999 0 0 0 -2.225295</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v18'>
+          <pose>-3.2953749999999999 2.2648489999999999 0 0 0 -2.1729349999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v19'>
+          <pose>-3.409392 2.0892780000000002 0 0 0 -2.1205750000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v20'>
+          <pose>-3.5140639999999999 1.9079809999999999 0 0 0 -2.0682149999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v21'>
+          <pose>-3.6091039999999999 1.721454 0 0 0 -2.0158550000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v22'>
+          <pose>-3.6942520000000001 1.5302089999999999 0 0 0 -1.963495</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v23'>
+          <pose>-3.7692739999999998 1.33477 0 0 0 -1.9111359999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v24'>
+          <pose>-3.8339650000000001 1.135672 0 0 0 -1.858776</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v25'>
+          <pose>-3.888147 0.93346099999999999 0 0 0 -1.8064160000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v26'>
+          <pose>-3.9316719999999998 0.72869200000000001 0 0 0 -1.7540559999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v27'>
+          <pose>-3.9644200000000001 0.521926 0 0 0 -1.7016960000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v28'>
+          <pose>-3.9863029999999999 0.31372899999999998 0 0 0 -1.6493359999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v29'>
+          <pose>-3.9972590000000001 0.104672 0 0 0 -1.596976</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <enable_wind>false</enable_wind>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='arc_outer_sw'>
+      <static>true</static>
+      <pose>-19 -9 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v0'>
+          <pose>-7.9945180000000002 -0.209344 0 0 0 -1.544616</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v1'>
+          <pose>-7.9726059999999999 -0.62745799999999996 0 0 0 -1.4922569999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v2'>
+          <pose>-7.9288410000000002 -1.043852 0 0 0 -1.439897</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v3'>
+          <pose>-7.8633439999999997 -1.4573849999999999 0 0 0 -1.387537</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v4'>
+          <pose>-7.776294 -1.8669230000000001 0 0 0 -1.3351770000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v5'>
+          <pose>-7.667929 -2.271344 0 0 0 -1.2828170000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v6'>
+          <pose>-7.5385479999999996 -2.66954 0 0 0 -1.2304569999999997</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v7'>
+          <pose>-7.3885040000000002 -3.0604179999999999 0 0 0 -1.1780969999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v8'>
+          <pose>-7.2182079999999997 -3.4429090000000002 0 0 0 -1.125737</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v9'>
+          <pose>-7.0281279999999997 -3.8159619999999999 0 0 0 -1.073377</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v10'>
+          <pose>-6.818784 -4.1785560000000004 0 0 0 -1.021018</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v11'>
+          <pose>-6.5907499999999999 -4.5296969999999996 0 0 0 -0.96865800000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v12'>
+          <pose>-6.344652 -4.8684229999999999 0 0 0 -0.91629799999999995</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v13'>
+          <pose>-6.0811630000000001 -5.1938040000000001 0 0 0 -0.86393799999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v14'>
+          <pose>-5.8010060000000001 -5.50495 0 0 0 -0.81157800000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v15'>
+          <pose>-5.50495 -5.8010060000000001 0 0 0 -0.75921799999999995</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v16'>
+          <pose>-5.1938040000000001 -6.0811630000000001 0 0 0 -0.70685800000000021</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v17'>
+          <pose>-4.8684229999999999 -6.344652 0 0 0 -0.65449800000000014</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v18'>
+          <pose>-4.5296969999999996 -6.5907499999999999 0 0 0 -0.60213899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v19'>
+          <pose>-4.1785560000000004 -6.818784 0 0 0 -0.54977900000000024</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v20'>
+          <pose>-3.8159619999999999 -7.0281279999999997 0 0 0 -0.49741899999999994</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v21'>
+          <pose>-3.4429090000000002 -7.2182079999999997 0 0 0 -0.44505899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v22'>
+          <pose>-3.0604179999999999 -7.3885040000000002 0 0 0 -0.39269900000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v23'>
+          <pose>-2.66954 -7.5385479999999996 0 0 0 -0.340339</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v24'>
+          <pose>-2.271344 -7.667929 0 0 0 -0.28797899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v25'>
+          <pose>-1.8669230000000001 -7.776294 0 0 0 -0.23561899999999994</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v26'>
+          <pose>-1.4573849999999999 -7.8633439999999997 0 0 0 -0.18326000000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v27'>
+          <pose>-1.043852 -7.9288410000000002 0 0 0 -0.13089999999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v28'>
+          <pose>-0.62745799999999996 -7.9726059999999999 0 0 0 -0.078540000000000026</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v29'>
+          <pose>-0.209344 -7.9945180000000002 0 0 0 -0.026179999999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <enable_wind>false</enable_wind>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='arc_inner_sw'>
+      <static>true</static>
+      <pose>-19 -9 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v0'>
+          <pose>-3.9972590000000001 -0.104672 0 0 0 -1.544616</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v1'>
+          <pose>-3.9863029999999999 -0.31372899999999998 0 0 0 -1.4922569999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v2'>
+          <pose>-3.9644200000000001 -0.521926 0 0 0 -1.439897</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v3'>
+          <pose>-3.9316719999999998 -0.72869200000000001 0 0 0 -1.387537</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v4'>
+          <pose>-3.888147 -0.93346099999999999 0 0 0 -1.3351770000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v5'>
+          <pose>-3.8339650000000001 -1.135672 0 0 0 -1.2828170000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v6'>
+          <pose>-3.7692739999999998 -1.33477 0 0 0 -1.2304569999999997</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v7'>
+          <pose>-3.6942520000000001 -1.5302089999999999 0 0 0 -1.1780969999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v8'>
+          <pose>-3.6091039999999999 -1.721454 0 0 0 -1.125737</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v9'>
+          <pose>-3.5140639999999999 -1.9079809999999999 0 0 0 -1.073377</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v10'>
+          <pose>-3.409392 -2.0892780000000002 0 0 0 -1.021018</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v11'>
+          <pose>-3.2953749999999999 -2.2648489999999999 0 0 0 -0.96865800000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v12'>
+          <pose>-3.172326 -2.4342109999999999 0 0 0 -0.91629799999999995</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v13'>
+          <pose>-3.0405820000000001 -2.596902 0 0 0 -0.86393799999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v14'>
+          <pose>-2.9005030000000001 -2.752475 0 0 0 -0.81157800000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v15'>
+          <pose>-2.752475 -2.9005030000000001 0 0 0 -0.75921799999999995</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v16'>
+          <pose>-2.596902 -3.0405820000000001 0 0 0 -0.70685800000000021</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v17'>
+          <pose>-2.4342109999999999 -3.172326 0 0 0 -0.65449800000000014</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v18'>
+          <pose>-2.2648489999999999 -3.2953749999999999 0 0 0 -0.60213899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v19'>
+          <pose>-2.0892780000000002 -3.409392 0 0 0 -0.54977900000000024</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v20'>
+          <pose>-1.9079809999999999 -3.5140639999999999 0 0 0 -0.49741899999999994</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v21'>
+          <pose>-1.721454 -3.6091039999999999 0 0 0 -0.44505899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v22'>
+          <pose>-1.5302089999999999 -3.6942520000000001 0 0 0 -0.39269900000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v23'>
+          <pose>-1.33477 -3.7692739999999998 0 0 0 -0.340339</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v24'>
+          <pose>-1.135672 -3.8339650000000001 0 0 0 -0.28797899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v25'>
+          <pose>-0.93346099999999999 -3.888147 0 0 0 -0.23561899999999994</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v26'>
+          <pose>-0.72869200000000001 -3.9316719999999998 0 0 0 -0.18326000000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v27'>
+          <pose>-0.521926 -3.9644200000000001 0 0 0 -0.13089999999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v28'>
+          <pose>-0.31372899999999998 -3.9863029999999999 0 0 0 -0.078540000000000026</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v29'>
+          <pose>-0.104672 -3.9972590000000001 0 0 0 -0.026179999999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <enable_wind>false</enable_wind>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='arc_outer_se'>
+      <static>true</static>
+      <pose>19 -9 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v0'>
+          <pose>0.209344 -7.9945180000000002 0 0 0 0.026179999999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v1'>
+          <pose>0.62745799999999996 -7.9726059999999999 0 0 0 0.078540000000000026</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v2'>
+          <pose>1.043852 -7.9288410000000002 0 0 0 0.13089999999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v3'>
+          <pose>1.4573849999999999 -7.8633439999999997 0 0 0 0.18326000000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v4'>
+          <pose>1.8669230000000001 -7.776294 0 0 0 0.23561899999999994</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v5'>
+          <pose>2.271344 -7.667929 0 0 0 0.28797899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v6'>
+          <pose>2.66954 -7.5385479999999996 0 0 0 0.340339</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v7'>
+          <pose>3.0604179999999999 -7.3885040000000002 0 0 0 0.39269900000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v8'>
+          <pose>3.4429090000000002 -7.2182079999999997 0 0 0 0.44505899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v9'>
+          <pose>3.8159619999999999 -7.0281279999999997 0 0 0 0.49741899999999994</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v10'>
+          <pose>4.1785560000000004 -6.818784 0 0 0 0.54977900000000024</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v11'>
+          <pose>4.5296969999999996 -6.5907499999999999 0 0 0 0.60213899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v12'>
+          <pose>4.8684229999999999 -6.344652 0 0 0 0.65449800000000014</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v13'>
+          <pose>5.1938040000000001 -6.0811630000000001 0 0 0 0.70685800000000021</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v14'>
+          <pose>5.50495 -5.8010060000000001 0 0 0 0.75921799999999995</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v15'>
+          <pose>5.8010060000000001 -5.50495 0 0 0 0.81157800000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v16'>
+          <pose>6.0811630000000001 -5.1938040000000001 0 0 0 0.86393799999999998</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v17'>
+          <pose>6.344652 -4.8684229999999999 0 0 0 0.91629799999999995</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v18'>
+          <pose>6.5907499999999999 -4.5296969999999996 0 0 0 0.96865800000000002</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v19'>
+          <pose>6.818784 -4.1785560000000004 0 0 0 1.021018</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v20'>
+          <pose>7.0281279999999997 -3.8159619999999999 0 0 0 1.073377</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v21'>
+          <pose>7.2182079999999997 -3.4429090000000002 0 0 0 1.125737</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v22'>
+          <pose>7.3885040000000002 -3.0604179999999999 0 0 0 1.1780969999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v23'>
+          <pose>7.5385479999999996 -2.66954 0 0 0 1.2304569999999997</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v24'>
+          <pose>7.667929 -2.271344 0 0 0 1.2828170000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v25'>
+          <pose>7.776294 -1.8669230000000001 0 0 0 1.3351770000000001</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v26'>
+          <pose>7.8633439999999997 -1.4573849999999999 0 0 0 1.387537</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v27'>
+          <pose>7.9288410000000002 -1.043852 0 0 0 1.439897</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v28'>
+          <pose>7.9726059999999999 -0.62745799999999996 0 0 0 1.4922569999999999</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v29'>
+          <pose>7.9945180000000002 -0.209344 0 0 0 1.544616</pose>
+          <geometry>
+            <box>
+              <size>0.42083100000000001 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <enable_wind>false</enable_wind>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='arc_inner_se'>
+      <static>true</static>
+      <pose>19 -9 0.0015 0 0 0</pose>
+      <link name='l'>
+        <visual name='v0'>
+          <pose>0.104672 -3.9972590000000001 0 0 0 0.026179999999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v1'>
+          <pose>0.31372899999999998 -3.9863029999999999 0 0 0 0.078540000000000026</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v2'>
+          <pose>0.521926 -3.9644200000000001 0 0 0 0.13089999999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v3'>
+          <pose>0.72869200000000001 -3.9316719999999998 0 0 0 0.18326000000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v4'>
+          <pose>0.93346099999999999 -3.888147 0 0 0 0.23561899999999994</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v5'>
+          <pose>1.135672 -3.8339650000000001 0 0 0 0.28797899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v6'>
+          <pose>1.33477 -3.7692739999999998 0 0 0 0.340339</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v7'>
+          <pose>1.5302089999999999 -3.6942520000000001 0 0 0 0.39269900000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v8'>
+          <pose>1.721454 -3.6091039999999999 0 0 0 0.44505899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v9'>
+          <pose>1.9079809999999999 -3.5140639999999999 0 0 0 0.49741899999999994</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v10'>
+          <pose>2.0892780000000002 -3.409392 0 0 0 0.54977900000000024</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v11'>
+          <pose>2.2648489999999999 -3.2953749999999999 0 0 0 0.60213899999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v12'>
+          <pose>2.4342109999999999 -3.172326 0 0 0 0.65449800000000014</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v13'>
+          <pose>2.596902 -3.0405820000000001 0 0 0 0.70685800000000021</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v14'>
+          <pose>2.752475 -2.9005030000000001 0 0 0 0.75921799999999995</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v15'>
+          <pose>2.9005030000000001 -2.752475 0 0 0 0.81157800000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v16'>
+          <pose>3.0405820000000001 -2.596902 0 0 0 0.86393799999999998</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v17'>
+          <pose>3.172326 -2.4342109999999999 0 0 0 0.91629799999999995</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v18'>
+          <pose>3.2953749999999999 -2.2648489999999999 0 0 0 0.96865800000000002</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v19'>
+          <pose>3.409392 -2.0892780000000002 0 0 0 1.021018</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v20'>
+          <pose>3.5140639999999999 -1.9079809999999999 0 0 0 1.073377</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v21'>
+          <pose>3.6091039999999999 -1.721454 0 0 0 1.125737</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v22'>
+          <pose>3.6942520000000001 -1.5302089999999999 0 0 0 1.1780969999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v23'>
+          <pose>3.7692739999999998 -1.33477 0 0 0 1.2304569999999997</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v24'>
+          <pose>3.8339650000000001 -1.135672 0 0 0 1.2828170000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v25'>
+          <pose>3.888147 -0.93346099999999999 0 0 0 1.3351770000000001</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v26'>
+          <pose>3.9316719999999998 -0.72869200000000001 0 0 0 1.387537</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v27'>
+          <pose>3.9644200000000001 -0.521926 0 0 0 1.439897</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v28'>
+          <pose>3.9863029999999999 -0.31372899999999998 0 0 0 1.4922569999999999</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name='v29'>
+          <pose>3.9972590000000001 -0.104672 0 0 0 1.544616</pose>
+          <geometry>
+            <box>
+              <size>0.21141599999999999 0.080000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <enable_wind>false</enable_wind>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='start_0'>
+      <static>true</static>
+      <pose>0 -16.600000000000001 0.0025000000000000001 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.10000000000000001 0.40000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.899999976 0 1</ambient>
+            <diffuse>1 0.899999976 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='start_1'>
+      <static>true</static>
+      <pose>0 -15.799999999999999 0.0025000000000000001 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.10000000000000001 0.40000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.899999976 0 1</ambient>
+            <diffuse>1 0.899999976 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='start_2'>
+      <static>true</static>
+      <pose>0 -15 0.0025000000000000001 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.10000000000000001 0.40000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.899999976 0 1</ambient>
+            <diffuse>1 0.899999976 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='start_3'>
+      <static>true</static>
+      <pose>0 -14.199999999999999 0.0025000000000000001 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.10000000000000001 0.40000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.899999976 0 1</ambient>
+            <diffuse>1 0.899999976 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='start_4'>
+      <static>true</static>
+      <pose>0 -13.4 0.0025000000000000001 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>0.10000000000000001 0.40000000000000002 0.0030000000000000001</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.899999976 0 1</ambient>
+            <diffuse>1 0.899999976 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='pothole_3'>
+      <static>true</static>
+      <pose>24.800000000000001 0 0.002 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <cylinder>
+              <radius>0.29999999999999999</radius>
+              <length>0.0040000000000000001</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_4'>
+      <static>true</static>
+      <pose>15 -15 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.0500000007 0.0500000007 0.0500000007 1</ambient>
+            <diffuse>0.0500000007 0.0500000007 0.0500000007 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='waypoint_2'>
+      <static>true</static>
+      <pose>0 0 0.29999999999999999 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <cylinder>
+              <radius>0.14999999999999999</radius>
+              <length>0.59999999999999998</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.100000001 0.100000001 0.100000001 1</ambient>
+            <diffuse>0.100000001 0.100000001 0.100000001 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='pothole_4_1'>
+      <static>true</static>
+      <pose>-15.871720296637045 14.787469347198304 0.0020000000949949026 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <cylinder>
+              <radius>0.29999999999999999</radius>
+              <length>0.0040000000000000001</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='pothole_4_2'>
+      <static>true</static>
+      <pose>14.763446064807098 14.953790094740125 0.0020000000949949026 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <cylinder>
+              <radius>0.29999999999999999</radius>
+              <length>0.0040000000000000001</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_9_1'>
+      <static>true</static>
+      <pose>-19.481121323507235 16.404952257952466 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0 0 1</ambient>
+            <diffuse>1 0 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_2_2'>
+      <static>true</static>
+      <pose>-21.575864634583461 13.967003519846418 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.5 0 1</ambient>
+            <diffuse>1 0.5 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_3_2'>
+      <static>true</static>
+      <pose>-23.32024166818897 6.3866436439078607 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0 0.699999988 0 1</ambient>
+            <diffuse>0 0.699999988 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_9_2'>
+      <static>true</static>
+      <pose>-23.919164762397337 6.3805691526713311 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0 0 1</ambient>
+            <diffuse>1 0 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_10_2'>
+      <static>true</static>
+      <pose>-25.849127199385286 1.558702586498506 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.0500000007 0.0500000007 0.0500000007 1</ambient>
+            <diffuse>0.0500000007 0.0500000007 0.0500000007 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_9_2_1'>
+      <static>true</static>
+      <pose>-26.359612507520346 1.1058913364908516 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0 0 1</ambient>
+            <diffuse>1 0 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_2_2_1'>
+      <static>true</static>
+      <pose>-25.227598615772116 1.0582951397861342 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.5 0 1</ambient>
+            <diffuse>1 0.5 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_2_2_2'>
+      <static>true</static>
+      <pose>-26.560366383664419 -5.3608549525257736 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.5 0 1</ambient>
+            <diffuse>1 0.5 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_10_2_1'>
+      <static>true</static>
+      <pose>-25.354701413752188 -5.4970295579791832 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.0500000007 0.0500000007 0.0500000007 1</ambient>
+            <diffuse>0.0500000007 0.0500000007 0.0500000007 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_9_2_1_2'>
+      <static>true</static>
+      <pose>-21.305678163417774 -16.179820900366039 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0 0 1</ambient>
+            <diffuse>1 0 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_10_2_1_1'>
+      <static>true</static>
+      <pose>-21.293039086203869 -15.578974073298657 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.0500000007 0.0500000007 0.0500000007 1</ambient>
+            <diffuse>0.0500000007 0.0500000007 0.0500000007 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_3_3'>
+      <static>true</static>
+      <pose>22.447187334603303 -15.365397859714818 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0 0.699999988 0 1</ambient>
+            <diffuse>0 0.699999988 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_6_1'>
+      <static>true</static>
+      <pose>23.932804850173209 -10.91971546849045 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_6_2'>
+      <static>true</static>
+      <pose>26.320785012847409 6.0202002386950726 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_7_1'>
+      <static>true</static>
+      <pose>25.97225817256583 -7.5820030199692567 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.5 0 1</ambient>
+            <diffuse>1 0.5 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_9_2_2'>
+      <static>true</static>
+      <pose>23.563486029797431 -4.3437107877527152 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0 0 1</ambient>
+            <diffuse>1 0 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_3_1_2'>
+      <static>true</static>
+      <pose>22.668611710575394 16.626069223754257 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0 0.699999988 0 1</ambient>
+            <diffuse>0 0.699999988 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_7_2'>
+      <static>true</static>
+      <pose>22.693672921901474 16.026008856487806 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.5 0 1</ambient>
+            <diffuse>1 0.5 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_6_4'>
+      <static>true</static>
+      <pose>-25.949261667867368 -5.386965002478167 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_6_5'>
+      <static>true</static>
+      <pose>-21.554293643672828 13.385609916722208 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='waypoint_3_1'>
+      <static>true</static>
+      <pose>-11.662159471949213 15.06304291713449 0.30000001192092896 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <cylinder>
+              <radius>0.14999999999999999</radius>
+              <length>0.59999999999999998</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.100000001 0.100000001 0.100000001 1</ambient>
+            <diffuse>0.100000001 0.100000001 0.100000001 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='waypoint_1_1'>
+      <static>true</static>
+      <pose>12.070244713996082 14.928668938815731 0.30000001192092896 0 0 0</pose>
+      <link name='l'>
+        <visual name='v'>
+          <geometry>
+            <cylinder>
+              <radius>0.14999999999999999</radius>
+              <length>0.59999999999999998</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.100000001 0.100000001 0.100000001 1</ambient>
+            <diffuse>0.100000001 0.100000001 0.100000001 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_10_1_1'>
+      <static>true</static>
+      <pose>-26.019364555314475 11.104070715842159 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.0500000007 0.0500000007 0.0500000007 1</ambient>
+            <diffuse>0.0500000007 0.0500000007 0.0500000007 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_3_2_1'>
+      <static>true</static>
+      <pose>-24.476619487037095 14.045183028766264 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0 0.699999988 0 1</ambient>
+            <diffuse>0 0.699999988 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_10_2_1_2_1'>
+      <static>true</static>
+      <pose>-21.786411331739892 -12.42304442228426 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.0500000007 0.0500000007 0.0500000007 1</ambient>
+            <diffuse>0.0500000007 0.0500000007 0.0500000007 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_6_3_1'>
+      <static>true</static>
+      <pose>-21.228119526299587 -12.71615797881741 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_3_2_2_1'>
+      <static>true</static>
+      <pose>-22.383381306688552 -11.958435237422218 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0 0.699999988 0 1</ambient>
+            <diffuse>0 0.699999988 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_9_2_1_1_1'>
+      <static>true</static>
+      <pose>-21.254508616343344 -15.056201776606477 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0 0 1</ambient>
+            <diffuse>1 0 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_6_2_1'>
+      <static>true</static>
+      <pose>25.781203227269778 6.0210992223690738 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <model name='obstacle_1_1'>
+      <static>true</static>
+      <pose>-16.222793325920257 -15.93308685136811 0.5 0 0 0</pose>
+      <link name='l'>
+        <collision name='c'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='v'>
+          <geometry>
+            <box>
+              <size>1.0 1.0 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0 0 1</ambient>
+            <diffuse>1 0 0 1</diffuse>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <self_collide>false</self_collide>
+    </model>
+    <include>
+      <pose degrees="true">-1.0581396934011629 -15.034462980243234 0.2 0 0 0</pose>
+      <uri>model://wildthumper</uri>
+      <name>wildthumper</name>
+    </include>
+    <light name='sun' type='directional'>
+      <pose>0 0 20 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <intensity>1</intensity>
+      <direction>-0.5 0.10000000000000001 -0.90000000000000002</direction>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.300000012 0.300000012 0.300000012 1</specular>
+      <attenuation>
+        <range>10</range>
+        <linear>1</linear>
+        <constant>1</constant>
+        <quadratic>0</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>0</inner_angle>
+        <outer_angle>0</outer_angle>
+        <falloff>0</falloff>
+      </spot>
+    </light>
+  </world>
+</sdf>

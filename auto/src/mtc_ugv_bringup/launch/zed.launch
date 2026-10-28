@@ -1,0 +1,10 @@
+<launch>
+    <!-- ZED Stereo Kamera Başlatma -->
+    <arg name="camera_name" default="zed" />
+    <arg name="node_name" default="zed_node" />
+
+    <!-- Eğer zed_wrapper kurulu ise onu çağırır, yoksa standart stereo/usb sürücü çağrılabilir -->
+    <include file="$(find zed_wrapper)/launch/zed.launch" pass_all_args="true">
+        <!-- Kamera Çıktıları: /zed/zed_node/left/image_rect_color, /zed/zed_node/point_cloud/cloud_registered -->
+    </include>
+</launch>

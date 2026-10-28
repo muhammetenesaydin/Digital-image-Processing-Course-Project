@@ -1,0 +1,14 @@
+<launch>
+    <!-- Arka LiDAR Sürücüsü (Örn: RPLIDAR / Generic 2D LiDAR) -->
+    <arg name="serial_port" default="/dev/ttyUSB0" />
+    <arg name="frame_id" default="rear_lidar_link" />
+
+    <node name="rear_lidar" pkg="rplidar_ros" type="rplidarNode" output="screen">
+        <param name="serial_port" type="string" value="$(arg serial_port)"/>
+        <param name="serial_baudrate" type="int" value="115200"/>
+        <param name="frame_id" type="string" value="$(arg frame_id)"/>
+        <param name="inverted" type="bool" value="false"/>
+        <param name="angle_compensate" type="bool" value="true"/>
+        <remap from="scan" to="/rear_scan"/>
+    </node>
+</launch>

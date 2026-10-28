@@ -1,0 +1,6 @@
+<launch>
+    <node name="lane_detector" pkg="mtc_ugv_perception" type="lane_detector_node" output="screen">
+        <param name="camera_topic" value="/camera/image_raw" />
+        <param name="white_threshold" value="200" />
+    </node>
+</launch>

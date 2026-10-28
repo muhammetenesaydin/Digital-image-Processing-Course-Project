@@ -1,0 +1,78 @@
+# ==========================================
+# ROS 1 & ROS 2 Derleme ve Çıktı Dizinleri
+# ==========================================
+build/
+devel/
+install/
+log/
+**/build/
+**/devel/
+**/install/
+**/log/
+
+# Paket içi derleme kalıntıları
+otonomi/build/
+rover-sim-main/rover_sim/rover_nav_cpp/build/
+
+# ==========================================
+# C / C++ Derleme ve CMake Çıktıları
+# ==========================================
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+compile_commands.json
+
+# Çalıştırılabilir derlenmiş ikili (binary) dosyalar
+otonomi_node
+rover_nav_node
+
+# ==========================================
+# Python Kalıntıları
+# ==========================================
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+*.egg
+
+# Sanal Ortamlar (Virtual Environments)
+.venv/
+venv/
+ENV/
+env/
+
+# ==========================================
+# Loglar, Bag Dosyaları ve Geçici Dosyalar
+# ==========================================
+*.log
+*.bag
+*.db3
+*.mcap
+.ros/
+
+# ==========================================
+# Editör ve İşletim Sistemi Kalıntıları
+# ==========================================
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
