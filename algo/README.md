@@ -71,13 +71,23 @@ Aracın otonom olarak parkuru tamamlayabilmesi için iki temel algılama kaynağ
 
 ---
 
-## 🚀 Hızlı Başlangıç (Saha Test Komutları)
+## 🚀 Hızlı Başlangıç (Derleme ve Çalıştırma)
 
 ### 1. Derleme (Build)
 ```bash
-cd ~/Desktop/UGV/auto
-catkin_make
-source devel/setup.bash
+cd ~/Desktop/UGV
+./1_derle.sh
+```
+
+### 2. Çalıştırma
+```bash
+# Şerit Takip Modu (Varsayılan - Kamera + Hector SLAM + LiDAR):
+./2_algo_baslat.sh
+# veya: ./2_serit_takip.sh
+
+# Waypoint Takip Modu (GPS/CSV):
+./2_waypoint_takip.sh
+```
 ```
 
 ### 2. Donanım ve Sensörleri Başlatma

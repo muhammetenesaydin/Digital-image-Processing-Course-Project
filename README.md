@@ -1,22 +1,42 @@
-# 🚀 UGV: Otonom Sürüş, Engelden Kaçma ve Simülasyon Platformu
+# 🚀 UGV: Otonom Sürüş, Şerit Takibi, Hector SLAM ve Simülasyon Platformu
 
-Bu depo, insansız kara aracının (UGV) **Gazebo Harmonic + ArduPilot SITL** simülasyon ortamında gerçek zamanlı **LiDAR engel algılama, katmanlı Costmap (haritalama) ve otonom waypoint seyrüseferi** yapabilmesi için geliştirilmiş entegre çalışma alanıdır.
+Bu depo, insansız kara aracının (UGV) **Gazebo Harmonic + ArduPilot SITL** simülasyon ortamında gerçek zamanlı **Kamera Tabanlı Şerit Takibi, Hector SLAM Haritalama (`/map`), LiDAR Engelden Kaçma ve Otonom Seyrüsefer** yapabilmesi için geliştirilmiş entegre çalışma alanıdır.
+
+Tüm algoritmalar ve başlatma betikleri doğrudan **MTC UGV (`mtc_ugv_*`)** paket mimarisi içine gömülüdür. Çalışma alanında hiçbir harici/dağınık betik bulunmaz.
 
 ---
 
-## 📌 Mimari ve Çalışma Mantığı
+## 📌 Mimari ve Sürüş Modları
 
-Sistem iki ana bileşenin Docker üzerinden haberleşmesiyle çalışır:
+Sistem Docker konteyneri (`rover_sim`) ve ana makine arasındaki köprü üzerinden çalışır:
 
 1. **`sim/` (Simülasyon Katmanı):**
-   * **Gazebo Harmonic:** Aracın fiziksel dünyası, tekerlek dinamiği, kamera ve LiDAR sensör simülasyonu.
-   * **ArduPilot SITL:** Aracın otopilot beyni.
+   * **Gazebo Harmonic:** Aracın fiziksel dünyası, 6 tekerlek dinamiği, ZED kamera (`/camera/image_raw`) ve 2D LiDAR (`/scan`) sensör simülasyonu.
+   * **ArduPilot SITL:** Aracın otopilot beyni (Skid-steer Rover).
+   * **MAVProxy:** SITL ile entegre canlı konsol ve 2D harita paneli.
    * **Yarışma Parkuru:** `aracparkur1.sdf` pisti.
-2. **`algo/` (Otonom Sürüş ve Karar Katmanı - ROS 2 Humble / C++):**
-   * Simülasyondan gelen `/scan` (LiDAR) ve `/odometry` verilerini okur.
-   * **Costmap:** Engellerin etrafına güvenlik şişirmesi ($40\text{ cm}$ tampon) örer.
-   * **Engelden Kaçış (Potential Field):** Önüne engel çıktığında mesafeye göre hızını düşürür, engelsiz sektöre doğru kavis çizer, engel geçilince ana rotaya döner.
-   * **MAVLink Köprüsü:** Port `14551` üzerinden sanal Pixhawk'a direksiyon ve gaz PWM değerlerini göndererek aracı sürer.
+
+2. **`algo/` (MTC UGV Otonom Paket Mimarisi - ROS 2 Humble / C++):**
+   * **`mtc_ugv_perception` (Şerit Takip Modu - Varsayılan):**
+     * `src/lane_follower_node.cpp`: Kamera (`/camera/image_raw`) görüntüsünden beyaz ve sarı pist şeritlerini HSV uzayında filtreler.
+     * Yol merkez çizgisini ve sapma açısını hesaplar. Waypoint gerektirmez.
+     * LiDAR (`/scan`) ile yol üzerindeki duba ve engelleri tespit eder, etrafından kavis çizer.
+     * Engele aşırı yakın ($< 1.15\text{ m}$) durumlarda otomatik **Geri Vitesle Kurtarma (Reverse Recovery)** uygular.
+     * Kalıcı **Hector SLAM** ızgara haritasını (`/map`) oluşturur.
+     * Ayıklanan şeritleri ve hedef merkezini `/perception/lane_debug` üzerinde canlı yayınlar.
+   * **`mtc_ugv_navigation` (Waypoint Modu & SLAM / Costmap):**
+     * `src/waypoint_follower_node.cpp`: `config/aracparkur1_waypoints.csv` dosyasındaki koordinatları sırayla takip eder.
+     * `include/mtc_ugv_navigation/slam_map.hpp`: Kalıcı Hector SLAM ızgara haritası.
+     * `include/mtc_ugv_navigation/costmap.hpp`: 3D Engel ve güvenlik şişirme haritası.
+   * **`mtc_ugv_control` (MAVLink Sürücüsü):**
+     * `src/mavlink_driver.cpp`: ArduPilot SITL ile port 14551 üzerinden UDP RC Override haberleşmesi.
+   * **`mtc_ugv_bringup` (Çalıştırma ve Derleme Betikleri):**
+     * `scripts/derle.sh`: Tüm MTC düğümlerini derler.
+     * `scripts/baslat.sh`: Varsayılan şerit takip düğümünü başlatır.
+     * `scripts/serit_takip.sh`: Şerit takip ve Hector SLAM'i başlatır.
+     * `scripts/waypoint_takip.sh`: GPS/CSV waypoint takipçisini başlatır.
+     * `scripts/rviz.sh`: RViz2 görselleştiriciyi açar.
+     * `scripts/mavproxy.sh`: MAVProxy konsolunu açar.
 
 ---
 
@@ -24,29 +44,41 @@ Sistem iki ana bileşenin Docker üzerinden haberleşmesiyle çalışır:
 
 ```text
 UGV/
-├── sim/                     # 💻 GAZEBO + ARDUPILOT SITL (Docker Ortamı)
-│   ├── baslat.sh                  # Container'ı başlatır ve algo klasörünü içeri bağlar
-│   ├── sitl.sh                    # ArduPilot Rover SITL otopilotunu başlatır
-│   ├── gazebo.sh                  # Gazebo fizik motorunu ve yarışma pistini açar
-│   ├── rviz.sh                    # RViz2 görselleştiriciyi açar
-│   ├── mavproxy.sh                # Otopilot telemetri konsolunu açar
-│   ├── durdur.sh                  # Simülasyonu durdurur
-│   ├── docker-compose.yml         # GPU destekli Docker konteyner yapılandırması
-│   └── rover_sim/                 # Robot modelleri, SDF dünyaları ve konfigürasyonlar
+├── sim/                                  # 💻 GAZEBO + ARDUPILOT SITL (Docker Ortamı)
+│   ├── baslat.sh                         # Container'ı başlatır ve algo klasörünü içeri bağlar
+│   ├── sitl.sh                           # ArduPilot SITL + MAVProxy konsolunu başlatır
+│   ├── gazebo.sh                         # Gazebo fizik motorunu ve yarışma pistini açar
+│   ├── rviz.sh                           # RViz2'yi başlatır
+│   ├── durdur.sh                         # Simülasyon container'ını durdurur
+│   └── rover_sim/                        # Robot modelleri, SDF dünyaları ve konfigürasyonlar
 │
-├── algo/                    # 🧠 OTONOM ALGORİTMA PAKETİ (ROS 2 Humble / C++)
-│   ├── src/                       # waypoint_follower_node.cpp, mavlink_driver.cpp
-│   ├── include/algo/              # costmap.hpp, mavlink_driver.hpp
-│   ├── config/                    # aracparkur1_waypoints.csv (Parkur rota koordinatları)
-│   ├── derle.sh                   # algo paketini konteyner içinde derler
-│   ├── calistir.sh                # algo düğümünü konteyner içinde başlatır
-│   ├── CMakeLists.txt             # ament_cmake derleme dosyası
-│   └── package.xml                # ROS 2 bağımlılık tanımları
-│
-├── 1_derle.sh               # Kök dizinden algo'yu derler (./algo/derle.sh çağırır)
-├── 2_algo_baslat.sh         # Kök dizinden sürüş algoritmasını başlatır
-├── 3_rviz.sh                # Kök dizinden RViz2'yi başlatır
-└── .gitignore               # Git filtreleme kuralları
+└── algo/                                 # 🧠 MTC UGV OTONOM SÜRÜŞ PAKETLERİ
+    ├── CMakeLists.txt                    # ROS 2 Humble ament derleyici
+    ├── package.xml                       # Paket bağımlılıkları
+    ├── config/                           # aracparkur1_waypoints.csv
+    └── src/
+        ├── mtc_ugv_bringup/              # 🚀 BAŞLATICI VE BETİKLER
+        │   ├── scripts/
+        │   │   ├── derle.sh              # MTC paketlerini derler
+        │   │   ├── baslat.sh             # Şerit takip algoritmasını başlatır
+        │   │   ├── serit_takip.sh        # Kamera şerit takibi ve Hector SLAM
+        │   │   ├── waypoint_takip.sh     # GPS/CSV waypoint takibi
+        │   │   ├── rviz.sh               # RViz2 ekranını açar
+        │   │   └── mavproxy.sh           # MAVProxy konsolunu açar
+        │   └── launch/
+        │
+        ├── mtc_ugv_perception/           # 👁️ KAMERA ŞERİT ALGILAMA VE SLAM
+        │   └── src/lane_follower_node.cpp
+        │
+        ├── mtc_ugv_navigation/           # 🧭 SEYRÜSEFER, SLAM VE COSTMAP
+        │   ├── src/waypoint_follower_node.cpp
+        │   └── include/mtc_ugv_navigation/
+        │       ├── slam_map.hpp          # Hector SLAM /map üretici
+        │       └── costmap.hpp           # 3D Engel tamponu
+        │
+        └── mtc_ugv_control/              # 🕹️ ARDUPILOT MAVLINK SÜRÜCÜSÜ
+            ├── src/mavlink_driver.cpp
+            └── include/mtc_ugv_control/mavlink_driver.hpp
 ```
 
 ---
@@ -55,12 +87,11 @@ UGV/
 
 Simülasyon ve otonom algoritmayı çalıştırmak için sırasıyla aşağıdaki adımları izleyin:
 
-### 1. Adım: Simülasyon Konteynerini Başlatma (Tek Seferlik)
+### 1. Adım: Simülasyon Konteynerini Başlatma (İlk Seferde)
 ```bash
 cd ~/Desktop/UGV/sim
 ./baslat.sh
 ```
-*(Bu işlem Docker container'ını arka planda ayağa kaldırır ve `algo` klasörünü içeri bağlar).*
 
 ---
 
@@ -71,7 +102,7 @@ cd ~/Desktop/UGV/sim
   cd ~/Desktop/UGV/sim
   ./sitl.sh
   ```
-  *(ArduPilot arka planda başlar; terminal doğrudan interaktif MAVProxy konsoluna dönüşür, telemetri paneli ve canlı Map haritası otomatik açılır).*
+  *(ArduPilot arka planda başlar; terminal doğrudan interaktif MAVProxy konsoluna dönüşür, telemetri paneli ve canlı harita otomatik açılır).*
 
 * **Terminal 2: Gazebo Parkur Simülasyonu**
   ```bash
@@ -82,17 +113,23 @@ cd ~/Desktop/UGV/sim
 
 ---
 
-### 3. Adım: `algo`yu Derleme ve Aracı Sürme
+### 3. Adım: MTC Algoritmalarını Derleme ve Başlatma
 
-* **Terminal 3: Otonom Sürüş Düğümü**
+* **Terminal 3: Kamera ile Şerit Takibi & Hector SLAM (Önerilen)**
   ```bash
-  cd ~/Desktop/UGV
+  cd ~/Desktop/UGV/algo/src/mtc_ugv_bringup/scripts
 
-  # Kodda değişiklik yaptıysanız önce derleyin:
-  ./1_derle.sh
+  # Kodda değişiklik yaptıysanız derleyin:
+  ./derle.sh
 
-  # Algoritmayı başlatın (Aracı sürmeye başlar):
-  ./2_algo_baslat.sh
+  # Şerit takip algoritmasını başlatın:
+  ./baslat.sh
+  # veya doğrudan: ./serit_takip.sh
+  ```
+
+* *(İsteğe Bağlı) Waypoint ile Sürüş Modu:*
+  ```bash
+  ./waypoint_takip.sh
   ```
 
 ---
@@ -101,20 +138,20 @@ cd ~/Desktop/UGV/sim
 
 * **Terminal 4: RViz**
   ```bash
-  cd ~/Desktop/UGV
-  ./3_rviz.sh
+  cd ~/Desktop/UGV/algo/src/mtc_ugv_bringup/scripts
+  ./rviz.sh
   ```
-  RViz üzerinde:
-  * `/costmap/local_grid`: 2D Engel ve tampon haritasını,
-  * `/costmap/markers`: Kırmızı engel ve sarı güvenlik küplerini,
-  * `/nav/avoidance_debug`: Yeşil (hedef) ve Kırmızı (kaçış) yön oklarını,
-  * `/scan`: Canlı LiDAR ışınlarını izleyebilirsiniz.
+  RViz üzerinde hazır yapılandırılmış katmanlar:
+  * `/map`: **Hector SLAM Kalıcı Izgara Haritası** (Bresenham raycasting),
+  * `/costmap/markers`: 3D renkli engel ve güvenlik şişirme küpleri,
+  * `/camera/image_raw`: ZED kamera canlı görüntüsü,
+  * `/perception/lane_debug`: Şerit tespit ve hedef overlay görüntüsü,
+  * `/scan`: Canlı 2D LiDAR tarama ışınları.
 
 ---
 
 ### 5. Adım: Simülasyonu Kapatma
 
-İşiniz bittiğinde tüm simülasyonu kapatmak için:
 ```bash
 cd ~/Desktop/UGV/sim
 ./durdur.sh
@@ -126,13 +163,14 @@ cd ~/Desktop/UGV/sim
 
 | Konu (Topic) | Mesaj Tipi | Açıklama |
 | :--- | :--- | :--- |
-| `/scan` | `sensor_msgs/msg/LaserScan` | Simülasyondaki 2D LiDAR taraması |
+| `/camera/image_raw` | `sensor_msgs/msg/Image` | ZED kamera ham renkli görüntü |
+| `/perception/lane_debug` | `sensor_msgs/msg/Image` | Şerit maskesi ve merkez çizgisi debug görüntüsü |
+| `/scan` | `sensor_msgs/msg/LaserScan` | 2D LiDAR engel tarama verisi |
 | `/odometry` | `nav_msgs/msg/Odometry` | Aracın anlık konum ($X, Y$) ve yönelim (Yaw) bilgisi |
-| `/costmap/local_grid` | `nav_msgs/msg/OccupancyGrid` | LiDAR verisiyle oluşturulan $16\text{m} \times 16\text{m}$ yerel engel haritası |
-| `/costmap/markers` | `visualization_msgs/msg/MarkerArray` | RViz için 3D renkli engel küpleri |
-| `/nav/avoidance_debug` | `visualization_msgs/msg/MarkerArray` | Yeşil (Hedef Yönü) ve Kırmızı (Kaçış Yönü) okları |
-| `/cmd_vel` | `geometry_msgs/msg/Twist` | Üretilen doğrusal hız ve açısal dönüş komutları |
-| `/nav/status` | `std_msgs/msg/String` | Aktif waypoint ve hedefe kalan mesafe bildirimi |
+| `/map` | `nav_msgs/msg/OccupancyGrid` | Hector SLAM tabanlı kalıcı ızgara haritası |
+| `/costmap/markers` | `visualization_msgs/msg/MarkerArray` | 3D engel (kırmızı) ve tampon (sarı) görselleştirme |
+| `/cmd_vel` | `geometry_msgs/msg/Twist` | Doğrusal hız ve açısal dönüş komutları |
+| `/nav/status` | `std_msgs/msg/String` | Anlık sürüş, gaz ve yön durumu |
 
 ---
 

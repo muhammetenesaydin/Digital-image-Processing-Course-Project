@@ -6,11 +6,11 @@
 #include <algorithm>
 #include <cstdint>
 
-#include <ros/ros.h>
-#include <nav_msgs/OccupancyGrid.h>
-#include <visualization_msgs/MarkerArray.h>
-#include <geometry_msgs/Point.h>
-#include <std_msgs/ColorRGBA.h>
+#include "rclcpp/rclcpp.hpp"
+#include "nav_msgs/msg/occupancy_grid.hpp"
+#include "visualization_msgs/msg/marker_array.hpp"
+#include "geometry_msgs/msg/point.hpp"
+#include "std_msgs/msg/color_rgba.hpp"
 
 namespace mtc_ugv_navigation {
 
@@ -34,7 +34,6 @@ public:
     }
 
     bool metric_to_cell(float x_m, float y_m, int& cx, int& cy) const {
-        // Robot merkezde (width_/2, height_/2)
         cx = static_cast<int>(std::round(x_m / resolution_)) + (width_ / 2);
         cy = static_cast<int>(std::round(y_m / resolution_)) + (height_ / 2);
         return (cx >= 0 && cx < width_ && cy >= 0 && cy < height_);
@@ -49,9 +48,6 @@ public:
         return true;
     }
 
-    /**
-     * @brief Engellerin ve şeritlerin etrafına robot genişliği kadar güvenlik çemberi ekler.
-     */
     void inflate(float radius_m) {
         int r_cells = static_cast<int>(std::ceil(radius_m / resolution_));
         if (r_cells <= 0) return;
@@ -63,13 +59,13 @@ public:
                 if (grid_[to_index(x, y)] == 100) {
                     for (int dy = -r_cells; dy <= r_cells; ++dy) {
                         for (int dx = -r_cells; dx <= r_cells; ++dx) {
-                            if (dx * dx + dy * dy <= r_cells * r_cells) {
-                                int nx = x + dx;
-                                int ny = y + dy;
-                                if (nx >= 0 && nx < width_ && ny >= 0 && ny < height_) {
-                                    int idx = to_index(nx, ny);
-                                    if (inflated[idx] < 100) {
-                                        inflated[idx] = 50; // Güvenlik tamponu maliyeti
+                            int nx = x + dx;
+                            int ny = y + dy;
+                            if (nx >= 0 && nx < width_ && ny >= 0 && ny < height_) {
+                                if (std::hypot(dx, dy) <= r_cells) {
+                                    int n_idx = to_index(nx, ny);
+                                    if (inflated[n_idx] < 100) {
+                                        inflated[n_idx] = 50;
                                     }
                                 }
                             }
@@ -81,16 +77,14 @@ public:
         grid_ = std::move(inflated);
     }
 
-    nav_msgs::OccupancyGrid to_ros_msg(const std::string& frame_id, const ros::Time& stamp) const {
-        nav_msgs::OccupancyGrid msg;
+    nav_msgs::msg::OccupancyGrid to_ros_msg(const std::string& frame_id, const rclcpp::Time& stamp) const {
+        nav_msgs::msg::OccupancyGrid msg;
         msg.header.stamp = stamp;
         msg.header.frame_id = frame_id;
 
         msg.info.resolution = resolution_;
         msg.info.width = width_;
         msg.info.height = height_;
-
-        // Harita orijini: Robot merkezde olacak şekilde sol alt köşe
         msg.info.origin.position.x = -(width_ * resolution_) / 2.0;
         msg.info.origin.position.y = -(height_ * resolution_) / 2.0;
         msg.info.origin.position.z = 0.0;
@@ -100,33 +94,31 @@ public:
         return msg;
     }
 
-    visualization_msgs::MarkerArray to_marker_msg(const std::string& frame_id, const ros::Time& stamp) const {
-        visualization_msgs::MarkerArray marker_array;
+    visualization_msgs::msg::MarkerArray to_marker_msg(const std::string& frame_id, const rclcpp::Time& stamp) const {
+        visualization_msgs::msg::MarkerArray marker_array;
 
-        // 1. Kesin Engeller (Kırmızı Küpler)
-        visualization_msgs::Marker obst_marker;
+        visualization_msgs::msg::Marker obst_marker;
         obst_marker.header.frame_id = frame_id;
         obst_marker.header.stamp = stamp;
         obst_marker.ns = "obstacles";
         obst_marker.id = 0;
-        obst_marker.type = visualization_msgs::Marker::CUBE_LIST;
-        obst_marker.action = visualization_msgs::Marker::ADD;
-        obst_marker.scale.x = resolution_ * 0.9;
-        obst_marker.scale.y = resolution_ * 0.9;
-        obst_marker.scale.z = 0.2;
+        obst_marker.type = visualization_msgs::msg::Marker::CUBE_LIST;
+        obst_marker.action = visualization_msgs::msg::Marker::ADD;
+        obst_marker.scale.x = resolution_ * 0.95;
+        obst_marker.scale.y = resolution_ * 0.95;
+        obst_marker.scale.z = 0.25;
         obst_marker.color.r = 1.0f;
-        obst_marker.color.g = 0.1f;
-        obst_marker.color.b = 0.1f;
-        obst_marker.color.a = 0.9f;
+        obst_marker.color.g = 0.0f;
+        obst_marker.color.b = 0.0f;
+        obst_marker.color.a = 0.85f;
 
-        // 2. Güvenlik Şişirme Bölgesi (Sarı / Yarı Saydam Küpler)
-        visualization_msgs::Marker inf_marker;
+        visualization_msgs::msg::Marker inf_marker;
         inf_marker.header.frame_id = frame_id;
         inf_marker.header.stamp = stamp;
         inf_marker.ns = "inflation";
         inf_marker.id = 1;
-        inf_marker.type = visualization_msgs::Marker::CUBE_LIST;
-        inf_marker.action = visualization_msgs::Marker::ADD;
+        inf_marker.type = visualization_msgs::msg::Marker::CUBE_LIST;
+        inf_marker.action = visualization_msgs::msg::Marker::ADD;
         inf_marker.scale.x = resolution_ * 0.9;
         inf_marker.scale.y = resolution_ * 0.9;
         inf_marker.scale.z = 0.05;
@@ -143,7 +135,7 @@ public:
                 int8_t val = grid_[to_index(x, y)];
                 if (val == 0) continue;
 
-                geometry_msgs::Point p;
+                geometry_msgs::msg::Point p;
                 p.x = origin_x + (x + 0.5f) * resolution_;
                 p.y = origin_y + (y + 0.5f) * resolution_;
 
@@ -174,4 +166,3 @@ private:
 };
 
 } // namespace mtc_ugv_navigation
-
