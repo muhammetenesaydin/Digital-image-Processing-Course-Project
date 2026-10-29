@@ -102,55 +102,62 @@ cd ~/Desktop/UGV/sim
   cd ~/Desktop/UGV/sim
   ./sitl.sh
   ```
-  *(ArduPilot arka planda başlar; terminal doğrudan interaktif MAVProxy konsoluna dönüşür, telemetri paneli ve canlı harita otomatik açılır).*
+  *(ArduPilot arka planda başlar; terminal doğrudan interaktif MAVProxy konsoluna dönüşür. Aracı otonom sürüşe geçirmek için bu ekrandan `mode guided` komutu verilir).*
 
 * **Terminal 2: Gazebo Parkur Simülasyonu**
   ```bash
   cd ~/Desktop/UGV/sim
   ./gazebo.sh world:=aracparkur1
   ```
-  *(Gazebo penceresi açılacak ve rover parkur başlangıç çizgisinde belirecektir).*
+  *(Gazebo penceresi açılacak ve rover parkur başlangıç çizgisinde belirecektir. Araç fiziği `model.sdf` güncellendiğinde veya aracı başa almak istediğinizde bu terminali `Ctrl+C` ile kapatıp tekrar çalıştırın).*
 
 ---
 
-### 3. Adım: MTC Algoritmalarını Derleme ve Başlatma
+### 3. Adım: 3D Görselleştirme (RViz2)
 
-* **Terminal 3: Kamera ile Şerit Takibi & Hector SLAM (Önerilen)**
+* **Terminal 3: RViz2**
+  ```bash
+  cd ~/Desktop/UGV/algo/src/mtc_ugv_bringup/scripts
+  ./rviz.sh
+  ```
+  RViz üzerinde hazır yapılandırılmış katmanlar:
+  * `/planned_path`: **Planlanan Otonom Rota** (Yeşil eğri - Trajectory Rollout),
+  * `/map`: **Hector SLAM Kalıcı Izgara Haritası** (LiDAR + Kamera birleşik),
+  * `/costmap/local_grid` ve `/costmap/markers`: Yerel maliyet haritası ve 3D engel küpleri,
+  * `/perception/lane_debug`: Kamera şerit tespit görüntüsü,
+  * `/scan`: Canlı 2D LiDAR tarama ışınları.
+
+---
+
+### 4. Adım: MTC Otonom Sürüş Algoritmasını Derleme ve Başlatma
+
+* **Terminal 4: Otonom Sürüş (`lane_follower_node`)**
   ```bash
   cd ~/Desktop/UGV/algo/src/mtc_ugv_bringup/scripts
 
   # Kodda değişiklik yaptıysanız derleyin:
   ./derle.sh
 
-  # Şerit takip algoritmasını başlatın:
+  # Otonom sürüş düğümünü başlatın:
   ./baslat.sh
-  # veya doğrudan: ./serit_takip.sh
-  ```
-
-* *(İsteğe Bağlı) Waypoint ile Sürüş Modu:*
-  ```bash
-  ./waypoint_takip.sh
   ```
 
 ---
 
-### 4. Adım: 3D Görselleştirme (RViz2 - İsteğe Bağlı)
+### 5. Adım: Aracı `GUIDED` Moda Alarak Otonom Sürüşü Başlatma
 
-* **Terminal 4: RViz**
-  ```bash
-  cd ~/Desktop/UGV/algo/src/mtc_ugv_bringup/scripts
-  ./rviz.sh
-  ```
-  RViz üzerinde hazır yapılandırılmış katmanlar:
-  * `/map`: **Hector SLAM Kalıcı Izgara Haritası** (Bresenham raycasting),
-  * `/costmap/markers`: 3D renkli engel ve güvenlik şişirme küpleri,
-  * `/camera/image_raw`: ZED kamera canlı görüntüsü,
-  * `/perception/lane_debug`: Şerit tespit ve hedef overlay görüntüsü,
-  * `/scan`: Canlı 2D LiDAR tarama ışınları.
+`./baslat.sh` çalıştığında haritalama ve yol planlama hemen başlar, ancak **araç `GUIDED` moda alınana kadar hareket etmez**:
+
+1. **Terminal 1 (MAVProxy)** ekranına geçip şu komutu yazın:
+   ```text
+   mode guided
+   ```
+2. Araç `GUIDED` moda geçtiği anda otonom sürüş otomatik olarak aracı **ARM** eder ve harekete başlar (**3.0 metrede `DUR -> DÖN -> DEVAM ET`** engel kaçınma + Trajectory takibi).
+3. Aracı durdurmak istediğinizde MAVProxy ekranından `mode manual` veya `mode hold` yazmanız yeterlidir.
 
 ---
 
-### 5. Adım: Simülasyonu Kapatma
+### 6. Adım: Simülasyonu Kapatma
 
 ```bash
 cd ~/Desktop/UGV/sim

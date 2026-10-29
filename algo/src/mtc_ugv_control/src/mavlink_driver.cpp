@@ -2,6 +2,8 @@
 
 #include <iostream>
 #include <cstring>
+#include <algorithm>
+#include <chrono>
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -54,6 +56,7 @@ void MavlinkDriver::stop() {
     }
     connected_ = false;
     armed_ = false;
+    heartbeat_seen_ = false;
     has_target_ = false;
 }
 
@@ -88,7 +91,7 @@ bool MavlinkDriver::receive_packet(mavlink_message_t& msg, int timeout_ms) {
     pfd.fd = sock_fd_;
     pfd.events = POLLIN;
 
-    int ret = poll(&pfd, 1, timeout_ms);
+    int ret = ::poll(&pfd, 1, timeout_ms);
     if (ret <= 0) return false;
 
     uint8_t buf[2048];
@@ -193,6 +196,75 @@ bool MavlinkDriver::send_rc_override(uint16_t steer_pwm, uint16_t throttle_pwm) 
         throttle_pwm,  // Chan 3: Gaz
         0, 0, 0, 0, 0, // Chan 4..8 (Chan 5 must be 0)
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    );
+    return send_message(msg);
+}
+
+void MavlinkDriver::handle_heartbeat(const mavlink_message_t& msg) {
+    // Sadece otopilotun (sysid=hedef, compid=1) heartbeat'i; gimbal/kamera vb. bileşenleri yok say
+    if (!has_target_ || msg.sysid != target_sysid_ || msg.compid != MAV_COMP_ID_AUTOPILOT1) return;
+    mavlink_heartbeat_t hb;
+    mavlink_msg_heartbeat_decode(&msg, &hb);
+    if (hb.autopilot == MAV_AUTOPILOT_INVALID) return;
+    armed_ = (hb.base_mode & MAV_MODE_FLAG_SAFETY_ARMED) != 0;
+    custom_mode_ = hb.custom_mode;
+    heartbeat_seen_ = true;
+}
+
+void MavlinkDriver::poll() {
+    if (sock_fd_ < 0) return;
+
+    uint8_t buf[2048];
+    for (int guard = 0; guard < 64; ++guard) {
+        struct sockaddr_in from_addr{};
+        socklen_t from_len = sizeof(from_addr);
+        ssize_t n = recvfrom(sock_fd_, buf, sizeof(buf), 0,
+                             (struct sockaddr*)&from_addr, &from_len);
+        if (n <= 0) break;
+
+        mavlink_message_t msg;
+        mavlink_status_t status;
+        for (ssize_t i = 0; i < n; ++i) {
+            if (mavlink_parse_char(MAVLINK_COMM_0, buf[i], &msg, &status)) {
+                if (!has_target_ && msg.msgid == MAVLINK_MSG_ID_HEARTBEAT) {
+                    target_addr_ = from_addr;
+                    target_sysid_ = msg.sysid;
+                    target_compid_ = msg.compid;
+                    has_target_ = true;
+                    connected_ = true;
+                }
+                if (msg.msgid == MAVLINK_MSG_ID_HEARTBEAT) handle_heartbeat(msg);
+            }
+        }
+    }
+
+    // ~1 Hz GCS heartbeat (otopilot GUIDED komutlarını bir GCS'ten geliyormuş gibi kabul eder)
+    int64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    if (now_ms - last_gcs_hb_ms_ >= 1000) {
+        last_gcs_hb_ms_ = now_ms;
+        send_heartbeat();
+    }
+}
+
+bool MavlinkDriver::send_guided_cmd(float thrust, float yaw_rate) {
+    if (!has_target_) return false;
+
+    thrust = std::max(-1.0f, std::min(1.0f, thrust));
+    const float q[4] = {1.0f, 0.0f, 0.0f, 0.0f};
+    // type_mask: bit0 roll rate, bit1 pitch rate ignore; bit7 attitude ignore.
+    // Kullanılan alanlar: body_yaw_rate + thrust
+    const uint8_t type_mask = (1 << 0) | (1 << 1) | (1 << 7);
+
+    mavlink_message_t msg;
+    mavlink_msg_set_attitude_target_pack(
+        255, 0, &msg,
+        0,  // time_boot_ms
+        target_sysid_, target_compid_,
+        type_mask,
+        q,
+        0.0f, 0.0f, yaw_rate,
+        thrust
     );
     return send_message(msg);
 }

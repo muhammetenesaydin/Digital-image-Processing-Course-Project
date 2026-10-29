@@ -291,7 +291,7 @@
           <friction>
             <ode>
               <mu>10.0</mu>
-              <mu2>5.0</mu2>
+              <mu2>0.15</mu2>
               <fdir1>1 0 0</fdir1>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
@@ -507,7 +507,7 @@
           <friction>
             <ode>
               <mu>10.0</mu>
-              <mu2>5.0</mu2>
+              <mu2>0.15</mu2>
               <fdir1>1 0 0</fdir1>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
@@ -785,7 +785,7 @@
           <friction>
             <ode>
               <mu>10.0</mu>
-              <mu2>5.0</mu2>
+              <mu2>0.8</mu2>
               <fdir1>1 0 0</fdir1>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
@@ -1001,7 +1001,7 @@
           <friction>
             <ode>
               <mu>10.0</mu>
-              <mu2>5.0</mu2>
+              <mu2>0.8</mu2>
               <fdir1>1 0 0</fdir1>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
@@ -1341,7 +1341,7 @@
           <friction>
             <ode>
               <mu>10.0</mu>
-              <mu2>5.0</mu2>
+              <mu2>0.15</mu2>
               <fdir1>1 0 0</fdir1>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
@@ -1557,7 +1557,7 @@
           <friction>
             <ode>
               <mu>10.0</mu>
-              <mu2>5.0</mu2>
+              <mu2>0.15</mu2>
               <fdir1>1 0 0</fdir1>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
@@ -1794,11 +1794,11 @@
         <servo_min>1000</servo_min>
         <servo_max>2000</servo_max>
         <type>VELOCITY</type>
-        <p_gain>0.2</p_gain>
-        <i_gain>0.06</i_gain>
+        <p_gain>3.0</p_gain>
+        <i_gain>0.5</i_gain>
         <d_gain>0.0001</d_gain>
-        <i_max>1</i_max>
-        <i_min>-1</i_min>
+        <i_max>15</i_max>
+        <i_min>-15</i_min>
         <cmd_max>-1.0</cmd_max>
         <cmd_min>0.0</cmd_min>
       </control>
@@ -1810,11 +1810,11 @@
         <servo_min>1000</servo_min>
         <servo_max>2000</servo_max>
         <type>VELOCITY</type>
-        <p_gain>0.2</p_gain>
-        <i_gain>0.06</i_gain>
+        <p_gain>3.0</p_gain>
+        <i_gain>0.5</i_gain>
         <d_gain>0.0001</d_gain>
-        <i_max>1</i_max>
-        <i_min>-1</i_min>
+        <i_max>15</i_max>
+        <i_min>-15</i_min>
         <cmd_max>-1.0</cmd_max>
         <cmd_min>0.0</cmd_min>
       </control>
@@ -1826,11 +1826,11 @@
         <servo_min>1000</servo_min>
         <servo_max>2000</servo_max>
         <type>VELOCITY</type>
-        <p_gain>0.2</p_gain>
-        <i_gain>0.06</i_gain>
+        <p_gain>3.0</p_gain>
+        <i_gain>0.5</i_gain>
         <d_gain>0.0001</d_gain>
-        <i_max>1</i_max>
-        <i_min>-1</i_min>
+        <i_max>15</i_max>
+        <i_min>-15</i_min>
         <cmd_max>-1.0</cmd_max>
         <cmd_min>0.0</cmd_min>
       </control>
@@ -1842,11 +1842,11 @@
         <servo_min>1000</servo_min>
         <servo_max>2000</servo_max>
         <type>VELOCITY</type>
-        <p_gain>0.2</p_gain>
-        <i_gain>0.06</i_gain>
+        <p_gain>3.0</p_gain>
+        <i_gain>0.5</i_gain>
         <d_gain>0.0001</d_gain>
-        <i_max>1</i_max>
-        <i_min>-1</i_min>
+        <i_max>15</i_max>
+        <i_min>-15</i_min>
         <cmd_max>-1.0</cmd_max>
         <cmd_min>0.0</cmd_min>
       </control>
@@ -1858,11 +1858,11 @@
         <servo_min>1000</servo_min>
         <servo_max>2000</servo_max>
         <type>VELOCITY</type>
-        <p_gain>0.2</p_gain>
-        <i_gain>0.06</i_gain>
+        <p_gain>3.0</p_gain>
+        <i_gain>0.5</i_gain>
         <d_gain>0.0001</d_gain>
-        <i_max>1</i_max>
-        <i_min>-1</i_min>
+        <i_max>15</i_max>
+        <i_min>-15</i_min>
         <cmd_max>-1.0</cmd_max>
         <cmd_min>0.0</cmd_min>
       </control>
@@ -1874,11 +1874,11 @@
         <servo_min>1000</servo_min>
         <servo_max>2000</servo_max>
         <type>VELOCITY</type>
-        <p_gain>0.2</p_gain>
-        <i_gain>0.06</i_gain>
+        <p_gain>3.0</p_gain>
+        <i_gain>0.5</i_gain>
         <d_gain>0.0001</d_gain>
-        <i_max>1</i_max>
-        <i_min>-1</i_min>
+        <i_max>15</i_max>
+        <i_min>-15</i_min>
         <cmd_max>-1.0</cmd_max>
         <cmd_min>0.0</cmd_min>
       </control>

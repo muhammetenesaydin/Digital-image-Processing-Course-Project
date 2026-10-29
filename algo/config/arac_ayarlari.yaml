@@ -8,7 +8,7 @@
 #   - 1500: Nötr / Durma
 #   - Gaz (Throttle):
 #       * 1500 altı: Geri vites (1400 - 1460)
-#       * 1500 üstü: İleri sürüş (1560: Taban/Dönüş, 1620: Standart Seyir, 1680+: Hızlı)
+#       * 1500 üstü: İleri sürüş (1620: Viraj/Dönüş taban hızı, 1850-1900: Maksimum Düzlük Hızı)
 #   - Yön (Steering):
 #       * 1500 altı: SOLA DÖNÜŞ (1100 - 1450)
 #       * 1500 üstü: SAĞA DÖNÜŞ (1550 - 1900)
@@ -19,29 +19,47 @@
     # --------------------------------------------------------------------------
     # 1. HIZ VE GAZ PARAMETRELERİ (THROTTLE PWM)
     # --------------------------------------------------------------------------
-    # Normal düzlük seyir gazı (1500 nötr; 1600-1650 ideal akıcı hız)
-    cruise_throttle_pwm: 1620
+    # Normal düzlük seyir gazı: Düz yolda aracın çıkacağı MAKSİMUM hız (1850 - 1900)
+    cruise_throttle_pwm: 1880
 
-    # Virajlarda veya şerit dönüşlerinde taban gaz (Skid-steer sürtünmesini yenmek için en az 1560)
-    min_throttle_pwm: 1560
+    # Virajlarda veya şerit dönüşlerinde düşülecek güvenli taban gaz (1560 - 1600)
+    min_throttle_pwm: 1580
 
-    # Önünde engel algılandığında manevra/kaçış gazı (Dönüş torku için 1580)
-    avoid_throttle_pwm: 1580
+    # Önünde engel algılandığında manevra ve kaçış hızı (1620 - 1660)
+    avoid_throttle_pwm: 1640
 
     # Kritik engele toslama durumunda kurtarma geri vites gazı (1400 - 1440)
-    reverse_throttle_pwm: 1420
+    reverse_throttle_pwm: 1340
 
     # --------------------------------------------------------------------------
     # 2. ENGEL ALGILAMA VE GÜVENLİK MESAFELERİ (LIDAR EŞİKLERİ)
     # --------------------------------------------------------------------------
-    # Uzaktan algılama mesafesi (metre): Bu mesafeden itibaren araç kaçış rotası çizer
-    obstacle_safety_dist: 3.50
+    # Uzaktan algılama mesafesi (metre): Yüksek hızda araca erkenden kaçış kavisini çizdirir
+    obstacle_safety_dist: 5.50
 
-    # Sert kaçış mesafesi (metre): Bu mesafede avoid_throttle_pwm ile manevra yapar
-    obstacle_critical_dist: 1.70
+    # Sert kaçış mesafesi (metre): Bu mesafede avoid_throttle_pwm ile tam manevra yapar
+    obstacle_critical_dist: 2.50
 
     # Acil durma / Geri vites eşiği (metre): Bunun altında çarpmamak için geri vitese geçer
-    obstacle_stop_dist: 0.95
+    obstacle_stop_dist: 3.00
+
+    # ==========================================================================
+    # GUIDED MOD HIZ PARAMETRELERİ (otonom sürüş YALNIZCA araç GUIDED'dayken çalışır)
+    # ==========================================================================
+    # Otopilota yazılan WP_SPEED (m/s); komutlar bunun oranı olarak gider
+    guided_wp_speed: 1.6
+    # Açık yolda seyir hızı (m/s) — guided_wp_speed'i geçmemeli
+    cruise_speed_mps: 1.5
+    # Engele yakın / virajdaki taban hız (m/s)
+    min_speed_mps: 0.6
+    # Geri vites hızı (m/s)
+    reverse_speed_mps: 0.5
+    # Yerinde dönüş hızı (rad/s)
+    pivot_rate_rps: 1.0
+    # Seyirde maksimum dönüş hızı (rad/s)
+    max_yaw_rate_rps: 1.0
+    # Engel görünce tam durma süresi (s)
+    stop_hold_s: 0.5
 
     # Acil geri viteste sola kaçış direksiyon PWM (1500 altı = SOL)
     avoid_steer_left_pwm: 1180
@@ -59,13 +77,13 @@
     apf_k_lane: 2.00
 
     # LiDAR engellerinden itici kuvvet katsayısı (K_rep_obs)
-    apf_k_rep_obs: 2.50
+    apf_k_rep_obs: 2.80
 
     # Kamera şerit sınırlarından itici kuvvet katsayısı (K_rep_lane)
     apf_k_rep_lane: 1.50
 
     # LiDAR engellerinin etki yarıçapı (metre): Bu mesafeden itibaren itme başlar
-    apf_obs_influence: 3.50
+    apf_obs_influence: 5.00
 
     # Şerit sınırlarının etki mesafesi (metre): Şerit çizgisine bu kadar yaklaşınca içeri iter
     apf_lane_influence: 1.80

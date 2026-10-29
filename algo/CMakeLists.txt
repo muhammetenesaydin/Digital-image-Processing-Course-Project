@@ -4,6 +4,9 @@ project(algo)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# MAVLink üçüncü parti C kütüphanesi paketleme uyarılarını sustur
+add_compile_options(-Wno-address-of-packed-member)
+
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()

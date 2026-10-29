@@ -12,8 +12,10 @@
 #include "sensor_msgs/msg/laser_scan.hpp"
 #include "sensor_msgs/image_encodings.hpp"
 #include "geometry_msgs/msg/twist.hpp"
+#include "geometry_msgs/msg/pose_stamped.hpp"
 #include "nav_msgs/msg/odometry.hpp"
 #include "nav_msgs/msg/occupancy_grid.hpp"
+#include "nav_msgs/msg/path.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 #include "std_msgs/msg/string.hpp"
 
@@ -23,6 +25,7 @@
 #include "mtc_ugv_control/mavlink_driver.hpp"
 #include "mtc_ugv_navigation/slam_map.hpp"
 #include "mtc_ugv_navigation/costmap.hpp"
+#include "mtc_ugv_navigation/local_planner.hpp"
 #include "mtc_ugv_perception/lane_perception.hpp"
 
 using namespace std::chrono_literals;
@@ -44,6 +47,16 @@ public:
         costmap_ = std::make_unique<mtc_ugv_navigation::Costmap>(160, 160, 0.1f);
         slam_map_ = std::make_unique<mtc_ugv_navigation::SlamMap>(600, 600, 0.1f);
 
+        // Trajectory Rollout (DWA / Arc Planner) Yerel Yol Planlayıcı
+        mtc_ugv_navigation::PlannerParams p;
+        p.arc_length = 5.0;        // 5.0m ileriye dönük yay: engele erken tepki
+        p.ds = 0.15;
+        p.s_lookahead = 3.2;
+        p.safe_obstacle = 2.4;     // Engellerden en az 2.4m önceden kaçınma payı
+        p.safe_lane = 0.65;        // Şerit sınırından 0.65m pay
+        p.k_max = 0.85;            // İleri sürüşte yumuşak kavis (keskin engellerde DUR->DÖN->DEVAM ET devreye girer)
+        planner_ = std::make_unique<mtc_ugv_navigation::LocalPlanner>(160, 0.1f, p);
+
         // MAVLink Otopilot Bağlantısı (ArduPilot SITL 14551 portu)
         if (!mav_.init(mav_port_)) {
             RCLCPP_WARN(this->get_logger(), "MAVLink %d portuna baglanilamadi! Yalnizca /cmd_vel kullanilacak.", mav_port_);
@@ -64,11 +77,12 @@ public:
             camera_topic_, 1,
             std::bind(&LaneFollowerNode::image_callback, this, std::placeholders::_1));
 
-        // Yayıncılar: Tek Birleşik Harita, RViz Görselleştirme ve Kontrol
+        // Yayıncılar: Tek Birleşik Harita, Planlanan Yol, RViz Görselleştirme ve Kontrol
         pub_cmd_vel_ = this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
         pub_slam_map_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>("/map", 10);
         pub_costmap_grid_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>("/costmap/local_grid", 10);
         pub_costmap_markers_ = this->create_publisher<visualization_msgs::msg::MarkerArray>("/costmap/markers", 10);
+        pub_path_ = this->create_publisher<nav_msgs::msg::Path>("/planned_path", 10);
         pub_debug_img_ = this->create_publisher<sensor_msgs::msg::Image>("/perception/lane_debug", 1);
         pub_status_ = this->create_publisher<std_msgs::msg::String>("/nav/status", 10);
 
@@ -77,10 +91,11 @@ public:
             50ms, std::bind(&LaneFollowerNode::control_loop, this));
 
         RCLCPP_INFO(this->get_logger(), "==========================================================");
-        RCLCPP_INFO(this->get_logger(), "  [MTC UGV] LIDAR + ZED Kamera Birlesik Harita & APF Aktif!");
+        RCLCPP_INFO(this->get_logger(), "  [MTC UGV] LIDAR + ZED Kamera Birlesik Harita & Trajectory Planner Aktif!");
         RCLCPP_INFO(this->get_logger(), "  Kamera: %s | LiDAR: /scan", camera_topic_.c_str());
-        RCLCPP_INFO(this->get_logger(), "  Birlesik Harita : /map (Global SLAM) & /costmap/local_grid");
-        RCLCPP_INFO(this->get_logger(), "  Seyrusefer Modu : APF (Yapay Potansiyel Alanlar)");
+        RCLCPP_INFO(this->get_logger(), "  Birlesik Harita : /map & /costmap/local_grid");
+        RCLCPP_INFO(this->get_logger(), "  Planlanan Rota  : /planned_path (nav_msgs/Path)");
+        RCLCPP_INFO(this->get_logger(), "  Seyrusefer Modu : Trajectory Rollout / Arc Planner");
         RCLCPP_INFO(this->get_logger(), "==========================================================");
     }
 
@@ -101,20 +116,20 @@ private:
         get_or_declare("camera_topic", camera_topic_, std::string("/camera/image_raw"));
         get_or_declare("mav_port", mav_port_, 14551);
 
-        // Hız Parametreleri
-        get_or_declare("cruise_throttle_pwm", cruise_pwm_, 1620);
-        get_or_declare("min_throttle_pwm", min_pwm_, 1560);
-        get_or_declare("avoid_throttle_pwm", avoid_pwm_, 1580);
+        // Hız Parametreleri (Maksimum 1900'e kadar)
+        get_or_declare("cruise_throttle_pwm", cruise_pwm_, 1880);
+        get_or_declare("min_throttle_pwm", min_pwm_, 1620);
+        get_or_declare("avoid_throttle_pwm", avoid_pwm_, 1700);
         get_or_declare("reverse_throttle_pwm", reverse_pwm_, 1420);
 
         // Direksiyon Limitleri
         get_or_declare("min_steer_pwm", min_steer_pwm_, 1100);
         get_or_declare("max_steer_pwm", max_steer_pwm_, 1900);
 
-        // Güvenlik & Kaçınma Mesafeleri
-        get_or_declare("obstacle_safety_dist", obstacle_safety_dist_, 3.50);
-        get_or_declare("obstacle_critical_dist", obstacle_critical_dist_, 1.70);
-        get_or_declare("obstacle_stop_dist", obstacle_stop_dist_, 0.95);
+        // Güvenlik & Kaçınma Mesafeleri (Yüksek hızda erken tespit için 5.0m)
+        get_or_declare("obstacle_safety_dist", obstacle_safety_dist_, 5.00);
+        get_or_declare("obstacle_critical_dist", obstacle_critical_dist_, 2.50);
+        get_or_declare("obstacle_stop_dist", obstacle_stop_dist_, 3.00);
         get_or_declare("avoid_steer_left_pwm", avoid_steer_left_pwm_, 1180);
         get_or_declare("avoid_steer_right_pwm", avoid_steer_right_pwm_, 1820);
 
@@ -126,6 +141,15 @@ private:
         get_or_declare("apf_obs_influence", apf_obs_influence_, 3.50);
         get_or_declare("apf_lane_influence", apf_lane_influence_, 1.80);
         get_or_declare("apf_steer_gain", apf_steer_gain_, 420.0);
+
+        // GUIDED mod hız parametreleri (m/s, rad/s)
+        get_or_declare("guided_wp_speed", guided_wp_speed_, 1.6);
+        get_or_declare("cruise_speed_mps", cruise_speed_, 1.5);
+        get_or_declare("min_speed_mps", min_speed_, 0.6);
+        get_or_declare("reverse_speed_mps", reverse_speed_, 0.5);
+        get_or_declare("pivot_rate_rps", pivot_rate_, 1.0);
+        get_or_declare("max_yaw_rate_rps", max_yaw_rate_, 1.0);
+        get_or_declare("stop_hold_s", stop_hold_s_, 0.5);
 
         // Kamera & Görüntü İşleme
         get_or_declare("white_val_min", white_val_min_, 170);
@@ -157,24 +181,23 @@ private:
                              "MAVLink heartbeat bekleniyor (Port %d)...", mav_port_);
         if (!mav_.wait_for_heartbeat(500)) return false;
 
-        RCLCPP_INFO(this->get_logger(), "MAVLink baglandi! Guvenlik kontrolleri atlaniyor ve Manuel mod ayarlaniyor...");
+        RCLCPP_INFO(this->get_logger(), "MAVLink baglandi! GUIDED modda otonom surus icin parametreler ayarlaniyor...");
         mav_.set_param("ARMING_SKIPCHK", -1.0f, 6 /* MAV_PARAM_TYPE_INT32 */);
-        std::this_thread::sleep_for(100ms);
+        std::this_thread::sleep_for(80ms);
+        mav_.set_param("WP_SPEED", static_cast<float>(guided_wp_speed_));  // thrust=1 -> bu hiz
+        std::this_thread::sleep_for(80ms);
+        mav_.set_param("ATC_DECEL_MAX", 6.0f);  // Engel gorunce aninda durmasi icin yuksek fren ivmesi
+        std::this_thread::sleep_for(80ms);
+        mav_.set_param("ATC_STR_RAT_FF", 0.55f); // Yerinde donuste tam diferansiyel tork uretmesi icin
+        std::this_thread::sleep_for(80ms);
+        mav_.set_param("ATC_STR_RAT_P", 0.60f);
+        std::this_thread::sleep_for(80ms);
+        mav_.set_param("ATC_STR_RAT_MAX", 120.0f);
+        std::this_thread::sleep_for(80ms);
 
-        mav_.set_mode_manual();
-        std::this_thread::sleep_for(100ms);
-
-        for (int i = 0; i < 5; ++i) {
-            mav_.arm(true);
-            std::this_thread::sleep_for(300ms);
-            if (mav_.is_armed()) break;
-        }
-
-        // Başlangıç nötr komutu
-        mav_.send_rc_override(1500, 1500);
-
+        // Mod DEGISTIRILMEZ ve arm EDILMEZ: kullanici araci GUIDED'a alinca otonom surus baslar
         mav_ready_ = true;
-        RCLCPP_INFO(this->get_logger(), ">> [MTC UGV] Rover ARM EDILDI! Birlesik Harita & APF Sürüşü basliyor. <<");
+        RCLCPP_INFO(this->get_logger(), ">> [MTC UGV] Hazir. Araci GUIDED moda alin -> otonom surus baslayacak. <<");
         return true;
     }
 
@@ -182,6 +205,7 @@ private:
         std::lock_guard<std::mutex> lock(data_mutex_);
         current_x_ = msg->pose.pose.position.x;
         current_y_ = msg->pose.pose.position.y;
+        current_speed_ = std::hypot(msg->twist.twist.linear.x, msg->twist.twist.linear.y);
 
         const auto& q = msg->pose.pose.orientation;
         double siny_cosp = 2.0 * (q.w * q.z + q.x * q.y);
@@ -327,142 +351,213 @@ private:
             pub_costmap_markers_->publish(costmap_->to_marker_msg("base_link", now));
         }
 
-        // 2. YAPAY POTANSİYEL ALANLAR (APF) HESAPLAMASI
-        double f_att_x = apf_k_att_;
-        double f_att_y = 0.0;
+        // 2. TRAJECTORY ROLLOUT (YAY TABANLI DWA) YEREL YOL PLANLAYICI
+        cv::Mat lane_mask(160, 160, CV_8UC1, cv::Scalar(0));
+        cv::Mat obs_mask(160, 160, CV_8UC1, cv::Scalar(0));
+        cv::Mat blob_mask(160, 160, CV_8UC1, cv::Scalar(0));
 
-        // 2.a. Şerit Merkezleme Çekim Kuvveti (Kameradan)
-        double left_y_sum = 0.0, right_y_sum = 0.0;
-        int left_cnt = 0, right_cnt = 0;
-
-        for (const auto& p : local_lane) {
-            if (p.x >= 0.8f && p.x <= 4.5f) {
-                if (p.y > 0.25f) {
-                    left_y_sum += p.y;
-                    ++left_cnt;
-                } else if (p.y < -0.25f) {
-                    right_y_sum += p.y;
-                    ++right_cnt;
-                }
-            }
-        }
-
-        double lane_center_y = 0.0;
-        if (left_cnt > 0 && right_cnt > 0) {
-            double y_l = left_y_sum / left_cnt;
-            double y_r = right_y_sum / right_cnt;
-            lane_center_y = (y_l + y_r) / 2.0;
-        } else if (left_cnt > 0) {
-            double y_l = left_y_sum / left_cnt;
-            lane_center_y = y_l - 2.0; // 4m pistte merkeze olan 2m ofset
-        } else if (right_cnt > 0) {
-            double y_r = right_y_sum / right_cnt;
-            lane_center_y = y_r + 2.0;
-        }
-
-        f_att_y = apf_k_lane_ * lane_center_y;
-
-        // 2.b. LiDAR Sektör Analizi & Ön Engel Mesafesi
-        double min_front_dist = 999.0;
-        double left_space = 999.0;
-        double right_space = 999.0;
+        double left_free = 999.0;
+        double right_free = 999.0;
+        double min_obs_fwd = 999.0;
 
         for (const auto& p : local_lidar) {
-            if (p.x <= 0.1f) continue;
+            int cx = static_cast<int>(std::lround(p.x / 0.1f)) + 80;
+            int cy = static_cast<int>(std::lround(p.y / 0.1f)) + 80;
+            if (cx >= 0 && cx < 160 && cy >= 0 && cy < 160) {
+                obs_mask.at<uint8_t>(cy, cx) = 255;
+            }
             double d = std::hypot(p.x, p.y);
+            double deg = std::atan2(p.y, p.x) * 180.0 / M_PI;
+            if (deg > 20.0 && deg < 110.0) left_free = std::min(left_free, d);
+            if (deg < -20.0 && deg > -110.0) right_free = std::min(right_free, d);
 
-            // Ön koridor (araç genişliği + tolerans: [-0.85m .. +0.85m])
-            if (std::abs(p.y) <= 0.85f && p.x < min_front_dist) {
-                min_front_dist = p.x;
-            }
-
-            // Yan açıklıklar (Kaçış yönünü belirlemek için)
-            if (p.y > 0.35f && p.x < 4.0f) {
-                if (d < left_space) left_space = d;
-            } else if (p.y < -0.35f && p.x < 4.0f) {
-                if (d < right_space) right_space = d;
+            // Aracın ön koridorundaki (|y| <= 1.15m) en yakın engel mesafesi
+            if (p.x > 0.15f && std::abs(p.y) <= 1.15f) {
+                min_obs_fwd = std::min(min_obs_fwd, static_cast<double>(p.x));
             }
         }
 
-        // Engel Kaçış Yönü Kilitleme (Salınımı ve kararsızlığı önler)
-        if (min_front_dist < obstacle_safety_dist_) {
-            if (locked_avoid_dir_ == 0.0) {
-                locked_avoid_dir_ = (left_space >= right_space) ? 1.0 : -1.0;
-            }
-        } else {
-            locked_avoid_dir_ = 0.0;
-        }
-
-        // 2.c. Kararlı Yan Kaçış İtici Kuvveti
-        double f_rep_obs_y = 0.0;
-        if (min_front_dist < obstacle_safety_dist_) {
-            double urgency = (obstacle_safety_dist_ - min_front_dist) / obstacle_safety_dist_; // 0.0 .. 1.0
-            f_rep_obs_y = locked_avoid_dir_ * (apf_k_rep_obs_ * (0.8 + 2.5 * urgency));
-        }
-
-        // 2.d. Kamera Şerit Sınırlarından İtici Kuvvet (Pist dışına taşmayı engeller)
-        double f_rep_lane_y = 0.0;
         for (const auto& p : local_lane) {
-            if (p.x <= 0.2f || p.x > 3.5f) continue;
-            double d = std::hypot(p.x, p.y);
-            if (d < apf_lane_influence_ && d > 0.1) {
-                double f_mag_l = apf_k_rep_lane_ * (1.0 / d - 1.0 / apf_lane_influence_) * (1.0 / (d * d));
-                f_rep_lane_y += -f_mag_l * (p.y / d);
+            int cx = static_cast<int>(std::lround(p.x / 0.1f)) + 80;
+            int cy = static_cast<int>(std::lround(p.y / 0.1f)) + 80;
+            if (cx >= 0 && cx < 160 && cy >= 0 && cy < 160) {
+                lane_mask.at<uint8_t>(cy, cx) = 255;
             }
         }
-        // Şerit itmesini sınırla
-        f_rep_lane_y = std::max(-3.0, std::min(3.0, f_rep_lane_y));
 
-        // 2.e. Bileşke APF Kuvveti
-        double f_total_x = f_att_x;
-        double f_total_y = f_att_y + f_rep_obs_y + f_rep_lane_y;
-
-        // Hedef Açısı (Radyan cinsinden, + = SOL, - = SAĞ)
-        double theta_target = std::atan2(f_total_y, f_total_x);
-        theta_target = std::max(-M_PI / 2.0, std::min(M_PI / 2.0, theta_target));
-
-        // 3. APF KUVVETİNİ DİREKSİYON VE GAZ PWM'İNE ÇEVİRME
-        int steer_pwm = 1500;
-        int throttle_pwm = 1500;
-
-        // Direksiyon: ArduPilot'ta 1500 altı = SOL (+theta), 1500 üstü = SAĞ (-theta)
-        double steer_offset = -1.0 * (apf_steer_gain_ * theta_target);
-        steer_pwm = static_cast<int>(1500.0 + steer_offset);
-        steer_pwm = std::max(min_steer_pwm_, std::min(max_steer_pwm_, steer_pwm));
-
-        // Gaz ve Acil Durum / Kaçınma Hız Kontrolü
-        if (min_front_dist < obstacle_stop_dist_) {
-            // Acil Durum: Engele çok yakın, geri vites ile güvenli mesafeye çık
-            throttle_pwm = reverse_pwm_;
-            steer_pwm = (locked_avoid_dir_ >= 0.0) ? avoid_steer_left_pwm_ : avoid_steer_right_pwm_;
-            RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 800,
-                                 "[APF ACIL GERI] Mesafe: %.2fm | Gaz: %d | Yon: %d",
-                                 min_front_dist, throttle_pwm, steer_pwm);
-        } else if (min_front_dist < obstacle_critical_dist_) {
-            // Kritik Kaçış Hızı: Skid-steer dönüş torkunu korumak için avoid_pwm_ uygulanır
-            throttle_pwm = avoid_pwm_;
-            RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 800,
-                                 "[APF KACINMA] Mesafe: %.2fm | F_y=%.2f | Gaz: %d | Yon: %d",
-                                 min_front_dist, f_total_y, throttle_pwm, steer_pwm);
-        } else {
-            // Normal APF Seyir Hızı
-            double turn_factor = std::max(0.4, std::cos(theta_target));
-            throttle_pwm = static_cast<int>(min_pwm_ + (cruise_pwm_ - min_pwm_) * turn_factor);
+        for (const auto& p : local_blob) {
+            int cx = static_cast<int>(std::lround(p.x / 0.1f)) + 80;
+            int cy = static_cast<int>(std::lround(p.y / 0.1f)) + 80;
+            if (cx >= 0 && cx < 160 && cy >= 0 && cy < 160) {
+                blob_mask.at<uint8_t>(cy, cx) = 255;
+            }
         }
 
-        // 4. MAVLink ve ROS Çıktıları
-        mav_.send_rc_override(static_cast<uint16_t>(steer_pwm), static_cast<uint16_t>(throttle_pwm));
+        // Engel ve şerit matrislerini planlayıcıya yükle
+        planner_->set_masks(lane_mask, obs_mask, blob_mask);
+
+        // Yolu planla (Geçmiş eğrilik k_prev_ ile sürekliliği korur)
+        mtc_ugv_navigation::PlanResult plan = planner_->plan(k_prev_);
+
+        // 3. PLANLANAN YOLU RViz2 İÇİN YAYINLA (/planned_path)
+        nav_msgs::msg::Path path_msg;
+        path_msg.header.stamp = now;
+        path_msg.header.frame_id = "base_link";
+        for (const auto& pt : plan.path) {
+            geometry_msgs::msg::PoseStamped ps;
+            ps.header = path_msg.header;
+            ps.pose.position.x = pt.x;
+            ps.pose.position.y = pt.y;
+            ps.pose.position.z = 0.05;
+            ps.pose.orientation.w = 1.0;
+            path_msg.poses.push_back(ps);
+        }
+        pub_path_->publish(path_msg);
+
+        // 4. GUIDED SÜRÜŞ MANTIĞI
+        // Araç GUIDED modda değilse HİÇBİR komut gönderilmez (harita/yol planı yine yayınlanır).
+        // GUIDED'a alınır alınmaz otonom sürüş otomatik başlar.
+        const double t_now = this->get_clock()->now().seconds();
+        mav_.poll();
+        const bool guided = mav_.is_guided();
+
+        auto publish_status = [&](const std::string& mode, double v, double w) {
+            std_msgs::msg::String status;
+            status.data = "[YOL PLANI] Mod: " + mode +
+                          " | v=" + std::to_string(v).substr(0, 5) + " m/s" +
+                          " | w=" + std::to_string(w).substr(0, 5) + " rad/s" +
+                          " | Yol Uzunlugu: " + std::to_string(plan.clear).substr(0, 4) + "m" +
+                          " | On Engel: " + std::to_string(min_obs_fwd).substr(0, 4) + "m";
+            pub_status_->publish(status);
+        };
+
+        if (!guided) {
+            if (was_guided_) {
+                RCLCPP_WARN(this->get_logger(), "[MOD] GUIDED modundan cikildi -> otonom surus beklemede.");
+            }
+            was_guided_ = false;
+            rec_state_ = 0;
+            k_prev_ = 0.0;
+            RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 3000,
+                                 "[BEKLEME] Arac GUIDED modda degil (mod=%u). GUIDED'a alin -> otonom surus baslar.",
+                                 static_cast<unsigned>(mav_.custom_mode()));
+            publish_status("BEKLEME (GUIDED degil)", 0.0, 0.0);
+            return;
+        }
+        if (!was_guided_) {
+            was_guided_ = true;
+            rec_state_ = 0;
+            k_prev_ = 0.0;
+            RCLCPP_INFO(this->get_logger(), "[MOD] GUIDED algilandi -> otonom surus basliyor.");
+        }
+
+        // Arm edilmemişse arm et (1 sn aralıkla dene), arm olana kadar komut verme
+        if (!mav_.is_armed()) {
+            if (t_now - last_arm_try_ > 1.0) {
+                last_arm_try_ = t_now;
+                mav_.arm(true);
+                RCLCPP_INFO(this->get_logger(), "[MOD] GUIDED: arac arm ediliyor...");
+            }
+            publish_status("ARM BEKLENIYOR", 0.0, 0.0);
+            return;
+        }
+
+        // --- 3 ADIMLI KESİN DURUM MAKİNESİ: DEVAM ET (0) -> DUR (1) -> DÖN (2) -> DEVAM ET (0) ---
+        double cur_speed = 0.0;
+        {
+            std::lock_guard<std::mutex> lock(data_mutex_);
+            cur_speed = current_speed_;
+        }
+
+        // Frenleme mesafesi payı ile tam 3.0m civarında durması için (hıza bağlı erken tetikleme)
+        const double stop_trigger_dist = obstacle_stop_dist_ + std::min(0.45, cur_speed * 0.25);
+        const bool obstacle_detected = (min_obs_fwd <= stop_trigger_dist) || !plan.valid || (plan.clear < 1.2);
+
+        if (rec_state_ == 0 && obstacle_detected) {
+            // 1. ADIM: ENGEL GÖRÜLDÜ -> ANINDA DUR!
+            rec_dir_ = (left_free >= right_free) ? 1.0 : -1.0;  // +1: SOLA, -1: SAĞA
+            rec_state_ = 1;
+            rec_t0_ = t_now;
+            RCLCPP_WARN(this->get_logger(),
+                        "[1. ADIM: DUR] On engel %.2fm (Hedef Durma: %.2fm) -> ANINDA DURULUYOR (v=0, w=0).",
+                        min_obs_fwd, obstacle_stop_dist_);
+        } else if (rec_state_ == 1) {
+            // 1. ADIM: DUR (Araç fiziksel olarak durana ve stop_hold_s_ dolana kadar bekle, sonra DÖN adımına geç)
+            if ((t_now - rec_t0_ >= stop_hold_s_) && (cur_speed <= 0.12 || (t_now - rec_t0_ >= 1.5))) {
+                rec_dir_ = (left_free >= right_free) ? 1.0 : -1.0;  // Durmuş haldeki en açık yönü seç
+                rec_state_ = 2;
+                rec_t0_ = t_now;
+                RCLCPP_WARN(this->get_logger(),
+                            "[2. ADIM: DON] Arac durdu (Engele mesafe: %.2fm) -> %s yone yerinde donuluyor (Sol: %.2fm, Sag: %.2fm).",
+                            min_obs_fwd, rec_dir_ > 0 ? "SOL" : "SAG", left_free, right_free);
+            }
+        } else if (rec_state_ == 2) {
+            // 2. ADIM: DÖN (Ön koridor açılana kadar olduğu yerde dön, açılınca DEVAM ET adımına geç)
+            const double turn_elapsed = t_now - rec_t0_;
+            const bool front_clear = (min_obs_fwd >= obstacle_stop_dist_ + 0.35) &&
+                                     plan.valid &&
+                                     (plan.clear >= (turn_elapsed > 1.5 ? 1.5 : 2.5));
+            if (front_clear) {
+                rec_state_ = 0;
+                k_prev_ = 0.0;
+                RCLCPP_INFO(this->get_logger(),
+                            "[3. ADIM: DEVAM ET] On koridor acildi (On Engel: %.2fm, Yol: %.2fm) -> Ileri devam ediliyor!",
+                            min_obs_fwd, plan.clear);
+            } else if (turn_elapsed > 6.0) {
+                // Çok uzun süre döndüyse yönü tekrar değerlendir
+                rec_dir_ = -rec_dir_;
+                rec_t0_ = t_now;
+                RCLCPP_WARN(this->get_logger(), "[2. ADIM: DON] Donus suresi asildi -> ters yone (%s) donuluyor.",
+                            rec_dir_ > 0 ? "SOL" : "SAG");
+            }
+        }
+
+        double v_cmd = 0.0;      // m/s (+ ileri)
+        double w_cmd = 0.0;      // rad/s (ROS isareti: + = SOL)
+        std::string mode_name = "DEVAM ET";
+
+        if (rec_state_ == 1) {
+            // 1. ADIM: DUR (Hala ileri kayıyorsa aktif ters fren uygula ki 3m'yi geçmesin)
+            mode_name = "DUR";
+            v_cmd = (cur_speed > 0.15) ? -0.40 : 0.0;
+            w_cmd = 0.0;
+        } else if (rec_state_ == 2) {
+            // 2. ADIM: DÖN (Yerinde Dönüş)
+            mode_name = (rec_dir_ > 0) ? "DON (SOL)" : "DON (SAG)";
+            v_cmd = 0.0;
+            w_cmd = rec_dir_ * pivot_rate_;
+            RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 500,
+                                 "[DON] %s yone yerinde donuluyor | w: %.2f rad/s | On Engel: %.2fm",
+                                 rec_dir_ > 0 ? "SOL" : "SAG", w_cmd, min_obs_fwd);
+        } else {
+            // 3. ADIM: DEVAM ET (Trajectory takibi)
+            double sf = (plan.clear - 0.5) / 2.5;
+            sf = std::min(1.0, std::max(0.0, sf));
+            // Engele yaklaştıkça (3m ile 6.5m arası) kademeli yavaşla ki 3m'de zımba gibi dursun
+            const double d_ratio = std::min(1.0, std::max(0.0, (min_obs_fwd - obstacle_stop_dist_) / 3.5));
+            sf = std::min(sf, d_ratio);
+
+            v_cmd = min_speed_ + (cruise_speed_ - min_speed_) * sf;
+            const double k_ratio = std::min(1.0, std::abs(plan.k) / planner_->params().k_max);
+            v_cmd *= (1.0 - 0.35 * k_ratio);  // virajda yavaşla
+            w_cmd = std::max(-max_yaw_rate_, std::min(max_yaw_rate_, plan.k * v_cmd));
+            k_prev_ = plan.k;
+
+            RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 500,
+                                 "[DEVAM ET] k: %.2f | Yol: %.2fm | v: %.2f m/s | w: %.2f rad/s | On Engel: %.2fm",
+                                 plan.k, plan.clear, v_cmd, w_cmd, min_obs_fwd);
+        }
+
+        // 5. GUIDED KOMUTU: thrust = hiz / WP_SPEED, MAVLink yaw rate: + = SAGA (ROS'un tersi)
+        const float thrust = static_cast<float>(v_cmd / std::max(0.1, guided_wp_speed_));
+        mav_.send_guided_cmd(thrust, static_cast<float>(-w_cmd));
 
         geometry_msgs::msg::Twist twist;
-        twist.linear.x = (throttle_pwm - 1500) * 0.005;
-        twist.angular.z = -1.0 * (steer_pwm - 1500) * 0.005;
+        twist.linear.x = v_cmd;
+        twist.angular.z = w_cmd;
         pub_cmd_vel_->publish(twist);
 
-        std_msgs::msg::String status;
-        status.data = "[APF] F_y=" + std::to_string(f_total_y).substr(0, 5) + " | Gaz: " +
-                      std::to_string(throttle_pwm) + " | Yon: " + std::to_string(steer_pwm) +
-                      " | On Engel: " + std::to_string(min_front_dist).substr(0, 4) + "m";
-        pub_status_->publish(status);
+        publish_status(mode_name, v_cmd, w_cmd);
     }
 
     std::string camera_topic_;
@@ -490,6 +585,19 @@ private:
     double apf_steer_gain_{420.0};
 
     double locked_avoid_dir_{0.0};
+    bool in_reverse_recovery_{false};
+
+    // GUIDED mod hız parametreleri
+    double guided_wp_speed_{1.6};   // m/s: otopilot WP_SPEED (thrust=1 -> bu hız)
+    double cruise_speed_{1.5};      // m/s: açık yolda seyir
+    double min_speed_{0.6};         // m/s: engele yakın / virajda taban hız
+    double reverse_speed_{0.5};     // m/s: geri hız
+    double pivot_rate_{0.9};        // rad/s: yerinde dönüş hızı
+    double max_yaw_rate_{1.0};      // rad/s: seyirde maksimum dönüş hızı
+    double stop_hold_s_{1.0};       // s: engel görünce duruş süresi
+    bool was_guided_{false};
+    double last_arm_try_{0.0};
+    bool rec_reversed_{false};
 
     int white_val_min_{170};
     int white_sat_max_{60};
@@ -506,12 +614,19 @@ private:
     double current_x_{0.0};
     double current_y_{0.0};
     double current_yaw_{0.0};
+    double current_speed_{0.0};
     bool odom_received_{false};
 
     mtc_ugv_control::MavlinkDriver mav_;
     bool mav_ready_{false};
     std::unique_ptr<mtc_ugv_navigation::Costmap> costmap_;
     std::unique_ptr<mtc_ugv_navigation::SlamMap> slam_map_;
+    std::unique_ptr<mtc_ugv_navigation::LocalPlanner> planner_;
+    mtc_ugv_navigation::DriveLogic drive_logic_;
+    double k_prev_{0.0};
+    int rec_state_{0};      // 0=NORMAL, 1=GERI, 2=PIVOT
+    double rec_dir_{1.0};   // +1 sola, -1 saga
+    double rec_t0_{0.0};
 
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr sub_odom_;
     rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr sub_img_;
@@ -523,6 +638,7 @@ private:
     rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr pub_slam_map_;
     rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr pub_costmap_grid_;
     rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr pub_costmap_markers_;
+    rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr pub_path_;
 
     rclcpp::TimerBase::SharedPtr timer_control_;
 };

@@ -109,13 +109,11 @@ public:
 
         if (gaps.empty()) return false;
 
-        // En uygun aralığı seç:
-        // CCW pistte soldaki (iç) aralığa hafif öncelik (+0.25 bonus), merkeze yakınlık ve genişlik
+        // En uygun aralığı seç: genişlik ve merkeze yakınlık (simetrik)
         int best_idx = 0;
         double best_score = -1e9;
         for (size_t i = 0; i < gaps.size(); ++i) {
             double score = gaps[i].width * 2.0 - std::abs(gaps[i].center) * 0.8;
-            if (gaps[i].center > 0.1) score += 0.35; // sol geçiş önceliği
             if (score > best_score) {
                 best_score = score;
                 best_idx = static_cast<int>(i);
@@ -206,7 +204,7 @@ public:
                         + p_.w_curv * std::abs(k) + p_.w_smooth * std::abs(k - k_prev)
                         + cost_heading + cost_gap;
             if (hit) cost += 50.0;  // Çarpışan/şerit dışına çıkan yayları kesinlikle ele!
-            if (cost < best.cost - 1e-4 || (std::abs(cost - best.cost) <= 1e-4 && k > best.k)) {
+            if (cost < best.cost - 1e-4 || (std::abs(cost - best.cost) <= 1e-4 && std::abs(k) < std::abs(best.k))) {
                 best.valid = true;
                 best.k = k;
                 best.clear = clear;
