@@ -168,16 +168,16 @@
       <axis>
         <xyz>1 0 0</xyz>
         <limit>
-          <lower>-0.5</lower>
-          <upper>0.5</upper>
-          <effort>50</effort>
-          <velocity>10</velocity>
+          <lower>-0.03</lower>
+          <upper>0.03</upper>
+          <effort>500</effort>
+          <velocity>5</velocity>
         </limit>
         <dynamics>
-          <damping>0.7</damping>
+          <damping>25.0</damping>
           <friction>0</friction>
           <spring_reference>0</spring_reference>
-          <spring_stiffness>3</spring_stiffness>
+          <spring_stiffness>1200</spring_stiffness>
         </dynamics>
       </axis>
       <physics>
@@ -290,9 +290,8 @@
         <surface>
           <friction>
             <ode>
-              <mu>10.0</mu>
-              <mu2>0.15</mu2>
-              <fdir1>1 0 0</fdir1>
+              <mu>0.45</mu>
+              <mu2>0.45</mu2>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
             </ode>
@@ -396,16 +395,16 @@
       <axis>
         <xyz>1 0 0</xyz>
         <limit>
-          <lower>-0.5</lower>
-          <upper>0.5</upper>
-          <effort>50</effort>
-          <velocity>10</velocity>
+          <lower>-0.03</lower>
+          <upper>0.03</upper>
+          <effort>500</effort>
+          <velocity>5</velocity>
         </limit>
         <dynamics>
-          <damping>0.7</damping>
+          <damping>25.0</damping>
           <friction>0</friction>
           <spring_reference>0</spring_reference>
-          <spring_stiffness>3</spring_stiffness>
+          <spring_stiffness>1200</spring_stiffness>
         </dynamics>
       </axis>
     </joint>
@@ -506,9 +505,8 @@
         <surface>
           <friction>
             <ode>
-              <mu>10.0</mu>
-              <mu2>0.15</mu2>
-              <fdir1>1 0 0</fdir1>
+              <mu>0.45</mu>
+              <mu2>0.45</mu2>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
             </ode>
@@ -674,16 +672,16 @@
       <axis>
         <xyz>1 0 0</xyz>
         <limit>
-          <lower>-0.5</lower>
-          <upper>0.5</upper>
-          <effort>50</effort>
-          <velocity>10</velocity>
+          <lower>-0.03</lower>
+          <upper>0.03</upper>
+          <effort>500</effort>
+          <velocity>5</velocity>
         </limit>
         <dynamics>
-          <damping>0.7</damping>
+          <damping>25.0</damping>
           <friction>0</friction>
           <spring_reference>0</spring_reference>
-          <spring_stiffness>3</spring_stiffness>
+          <spring_stiffness>1200</spring_stiffness>
         </dynamics>
       </axis>
     </joint>
@@ -784,9 +782,8 @@
         <surface>
           <friction>
             <ode>
-              <mu>10.0</mu>
-              <mu2>0.8</mu2>
-              <fdir1>1 0 0</fdir1>
+              <mu>2.0</mu>
+              <mu2>2.0</mu2>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
             </ode>
@@ -890,16 +887,16 @@
       <axis>
         <xyz>1 0 0</xyz>
         <limit>
-          <lower>-0.5</lower>
-          <upper>0.5</upper>
-          <effort>50</effort>
-          <velocity>10</velocity>
+          <lower>-0.03</lower>
+          <upper>0.03</upper>
+          <effort>500</effort>
+          <velocity>5</velocity>
         </limit>
         <dynamics>
-          <damping>0.7</damping>
+          <damping>25.0</damping>
           <friction>0</friction>
           <spring_reference>0</spring_reference>
-          <spring_stiffness>3</spring_stiffness>
+          <spring_stiffness>1200</spring_stiffness>
         </dynamics>
       </axis>
     </joint>
@@ -1000,9 +997,8 @@
         <surface>
           <friction>
             <ode>
-              <mu>10.0</mu>
-              <mu2>0.8</mu2>
-              <fdir1>1 0 0</fdir1>
+              <mu>2.0</mu>
+              <mu2>2.0</mu2>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
             </ode>
@@ -1230,16 +1226,16 @@
       <axis>
         <xyz>1 0 0</xyz>
         <limit>
-          <lower>-0.5</lower>
-          <upper>0.5</upper>
-          <effort>50</effort>
-          <velocity>10</velocity>
+          <lower>-0.03</lower>
+          <upper>0.03</upper>
+          <effort>500</effort>
+          <velocity>5</velocity>
         </limit>
         <dynamics>
-          <damping>0.7</damping>
+          <damping>25.0</damping>
           <friction>0</friction>
           <spring_reference>0</spring_reference>
-          <spring_stiffness>3</spring_stiffness>
+          <spring_stiffness>1200</spring_stiffness>
         </dynamics>
       </axis>
     </joint>
@@ -1340,9 +1336,8 @@
         <surface>
           <friction>
             <ode>
-              <mu>10.0</mu>
-              <mu2>0.15</mu2>
-              <fdir1>1 0 0</fdir1>
+              <mu>0.45</mu>
+              <mu2>0.45</mu2>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
             </ode>
@@ -1446,16 +1441,16 @@
       <axis>
         <xyz>1 0 0</xyz>
         <limit>
-          <lower>-0.5</lower>
-          <upper>0.5</upper>
-          <effort>50</effort>
-          <velocity>10</velocity>
+          <lower>-0.03</lower>
+          <upper>0.03</upper>
+          <effort>500</effort>
+          <velocity>5</velocity>
         </limit>
         <dynamics>
-          <damping>0.7</damping>
+          <damping>25.0</damping>
           <friction>0</friction>
           <spring_reference>0</spring_reference>
-          <spring_stiffness>3</spring_stiffness>
+          <spring_stiffness>1200</spring_stiffness>
         </dynamics>
       </axis>
     </joint>
@@ -1556,9 +1551,8 @@
         <surface>
           <friction>
             <ode>
-              <mu>10.0</mu>
-              <mu2>0.15</mu2>
-              <fdir1>1 0 0</fdir1>
+              <mu>0.45</mu>
+              <mu2>0.45</mu2>
               <slip1>0.0</slip1>
               <slip2>0.0</slip2>
             </ode>
