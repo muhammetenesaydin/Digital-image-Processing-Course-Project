@@ -6,8 +6,8 @@
     <!-- 2. Araç Kontrolü ve Pixhawk Köprüsü -->
     <include file="$(find mtc_ugv_control)/launch/control.launch" />
 
-    <!-- 3. Güvenlik ve E-Stop İzleyici -->
-    <include file="$(find mtc_ugv_safety)/launch/safety.launch" />
+    <!-- 3. Güvenlik ve E-Stop İzleyici (Opsiyonel) -->
+    <!-- <include file="$(find mtc_ugv_safety)/launch/safety.launch" /> -->
 
     <!-- 4. Algılama (Şerit & Engel) -->
     <include file="$(find mtc_ugv_perception)/launch/perception.launch" />

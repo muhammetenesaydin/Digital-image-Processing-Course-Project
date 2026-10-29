@@ -137,14 +137,11 @@ bool MavlinkDriver::set_mode_manual() {
     if (!has_target_) return false;
 
     mavlink_message_t msg;
-    mavlink_msg_command_long_pack(
+    mavlink_msg_set_mode_pack(
         255, 0, &msg,
-        target_sysid_, target_compid_,
-        MAV_CMD_DO_SET_MODE,
-        0,
+        target_sysid_,
         MAV_MODE_FLAG_CUSTOM_MODE_ENABLED,
-        0.0f, // Rover MANUAL mode ID = 0
-        0, 0, 0, 0, 0
+        0 // 0 = MANUAL mode
     );
     return send_message(msg);
 }
@@ -187,17 +184,15 @@ bool MavlinkDriver::arm(bool do_arm) {
 bool MavlinkDriver::send_rc_override(uint16_t steer_pwm, uint16_t throttle_pwm) {
     if (!has_target_) return false;
 
-    send_heartbeat();
-
     mavlink_message_t msg;
     mavlink_msg_rc_channels_override_pack(
         255, 0, &msg,
         target_sysid_, target_compid_,
-        steer_pwm,    // Chan 1: Direksiyon
-        65535,
-        throttle_pwm, // Chan 3: Gaz
-        65535, 65535, 65535, 65535, 65535,
-        65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535
+        steer_pwm,     // Chan 1: Direksiyon
+        0,             // Chan 2: Pitch
+        throttle_pwm,  // Chan 3: Gaz
+        0, 0, 0, 0, 0, // Chan 4..8 (Chan 5 must be 0)
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     );
     return send_message(msg);
 }

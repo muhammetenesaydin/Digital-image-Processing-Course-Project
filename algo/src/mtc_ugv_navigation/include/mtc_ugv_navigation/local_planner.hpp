@@ -12,14 +12,14 @@ struct PlannerParams {
     double arc_length{2.2};        // m: ileriye bakış yay uzunluğu
     double ds{0.15};               // m: yay örnekleme adımı
     double s_start{0.20};          // m: ilk kontrol noktası
-    double k_max{1.2};             // 1/m: en sıkı dönüş
+    double k_max{1.6};             // 1/m: çevik dönüş kabiliyeti
     double k_step{0.05};           // 1/m: hassas yay arama
     // Sert güvenlik yarıçapları
     double r_lane{0.55};
     double r_obstacle{0.70};
     // Yumuşak güvenlik
-    double safe_lane{0.70};        // 0.70m: şerit çizgisine yaklaşma toleransı (koridor genişliği 4m, robot 0.9m)
-    double safe_obstacle{2.5};     // 2.5m: engelden yumuşakça kaçınma
+    double safe_lane{0.70};        // 0.70m: şerit çizgisine yaklaşma toleransı
+    double safe_obstacle{2.2};     // 2.2m: engelden yumuşakça kaçınma
     // Çukur / start çizgisi
     double r_blob{0.30};
     double safe_blob{0.9};
@@ -27,9 +27,9 @@ struct PlannerParams {
     double w_lane{1.8};
     double w_obstacle{2.5};
     double w_blob{0.6};
-    double w_curv{0.05};
-    double w_smooth{0.15};
-    double w_heading{4.5};         // güçlü koridor/hedef yön takibi
+    double w_curv{0.04};
+    double w_smooth{0.12};
+    double w_heading{3.5};         // güçlü koridor/hedef yön takibi
     double s_lookahead{1.8};       // yön kontrolü için bakış mesafesi (m)
 };
 
@@ -77,69 +77,63 @@ public:
     double dist_blob(double x, double y) const { return sample(dist_blob_, x, y); }
 
     bool find_corridor_gap(double lookahead, double& target_y, double& gap_width) const {
-        if (raw_lane_.empty() || raw_obs_.empty()) return false;
-        int col = n_ / 2 + static_cast<int>(std::lround(lookahead / res_));
-        if (col < 0 || col >= n_) return false;
+        // base_link x = lookahead kesitinde y koordinatını tara (-2.2m .. +2.2m)
+        const double y_min = -2.2, y_max = 2.2, dy = 0.05;
+        const double min_clear_lane = 0.58; // robot yarı genişliği (0.45) + min pay (şerit dışına taşmayı önle)
+        const double min_clear_obs  = 0.55; // engel güvenliği
 
-        // Şerit sınırlarını bul (sol ve sağ)
-        int lane_left = n_ - 10, lane_right = 10;
-        for (int r = n_ / 2; r < n_ - 10; ++r) {
-            if (raw_lane_.at<uint8_t>(r, col) > 0) { lane_left = r; break; }
-        }
-        for (int r = n_ / 2; r >= 10; --r) {
-            if (raw_lane_.at<uint8_t>(r, col) > 0) { lane_right = r; break; }
-        }
+        struct Gap { double start, end, width, center; };
+        std::vector<Gap> gaps;
+        double cur_start = -999.0;
 
-        // Engel olmayan en geniş/en uygun aralığı bul (robot genişliği 0.9m -> min 11 piksel)
-        int min_gap_px = 10;
-        int best_start = -1, best_len = 0;
-        int cur_start = -1, cur_len = 0;
-        double best_dist_to_center = 99.0;
-
-        for (int r = lane_right + 2; r <= lane_left - 2; ++r) {
-            bool blocked = (raw_obs_.at<uint8_t>(r, col) > 0);
-            if (!blocked) {
-                if (cur_start < 0) { cur_start = r; cur_len = 1; }
-                else { ++cur_len; }
+        for (double y = y_min; y <= y_max + 1e-4; y += dy) {
+            double dl = dist_lane(lookahead, y);
+            double dobs = dist_obstacle(lookahead, y);
+            bool free = (dl >= min_clear_lane && dobs >= min_clear_obs);
+            if (free) {
+                if (cur_start < -900.0) cur_start = y;
             } else {
-                if (cur_len >= min_gap_px) {
-                    int mid = cur_start + cur_len / 2;
-                    double d_mid = std::abs(mid - n_ / 2);
-                    if (cur_len > best_len || (cur_len >= best_len - 3 && d_mid < best_dist_to_center)) {
-                        best_len = cur_len;
-                        best_start = cur_start;
-                        best_dist_to_center = d_mid;
+                if (cur_start > -900.0) {
+                    double w = y - cur_start;
+                    if (w >= 0.45) { // en az robotun geçebileceği genişlik
+                        gaps.push_back({cur_start, y, w, (cur_start + y) / 2.0});
                     }
+                    cur_start = -999.0;
                 }
-                cur_start = -1;
-                cur_len = 0;
             }
         }
-        if (cur_len >= min_gap_px) {
-            int mid = cur_start + cur_len / 2;
-            double d_mid = std::abs(mid - n_ / 2);
-            if (cur_len > best_len || (cur_len >= best_len - 3 && d_mid < best_dist_to_center)) {
-                best_len = cur_len;
-                best_start = cur_start;
+        if (cur_start > -900.0) {
+            double w = y_max - cur_start;
+            if (w >= 0.45) gaps.push_back({cur_start, y_max, w, (cur_start + y_max) / 2.0});
+        }
+
+        if (gaps.empty()) return false;
+
+        // En uygun aralığı seç:
+        // CCW pistte soldaki (iç) aralığa hafif öncelik (+0.25 bonus), merkeze yakınlık ve genişlik
+        int best_idx = 0;
+        double best_score = -1e9;
+        for (size_t i = 0; i < gaps.size(); ++i) {
+            double score = gaps[i].width * 2.0 - std::abs(gaps[i].center) * 0.8;
+            if (gaps[i].center > 0.1) score += 0.35; // sol geçiş önceliği
+            if (score > best_score) {
+                best_score = score;
+                best_idx = static_cast<int>(i);
             }
         }
 
-        if (best_len >= min_gap_px) {
-            int mid_r = best_start + best_len / 2;
-            target_y = (mid_r - n_ / 2) * res_;
-            gap_width = best_len * res_;
-            return true;
-        }
-        return false;
+        target_y = gaps[best_idx].center;
+        gap_width = gaps[best_idx].width;
+        return true;
     }
 
-    PlanResult plan(double k_prev, double target_yaw_rel = 0.0) const {
+    PlanResult plan(double k_prev, double target_yaw_rel = 0.0, double nominal_k = 0.0) const {
         PlanResult best;
         best.cost = 1e18;
         const double hw = 0.45;  // robot yarı genişliği (m)
         const double hl = 0.65;  // robot yarı uzunluğu (m)
         const double margin_lane = 0.12; // şerit çizgisine izin verilen min pay (m)
-        const double margin_obs  = 0.14; // LiDAR engeline izin verilen min pay (m)
+        const double margin_obs  = 0.20; // LiDAR engeline izin verilen min pay (m) - dinamik gecikme payı eklendi
 
         double gap_y = 0.0, gap_w = 0.0;
         bool has_gap = find_corridor_gap(p_.s_lookahead, gap_y, gap_w);
@@ -202,13 +196,15 @@ public:
             }
             // Bakış noktasındaki yay yönelimi ile hedef koridor yönü arasındaki fark
             double d_yaw = k * p_.s_lookahead;
-            double err_yaw = std::remainder(d_yaw - target_yaw_rel, 2.0 * M_PI);
+            double target_d_yaw = target_yaw_rel + nominal_k * p_.s_lookahead;
+            double err_yaw = std::remainder(d_yaw - target_d_yaw, 2.0 * M_PI);
             double cost_heading = p_.w_heading * (1.0 - std::cos(err_yaw));
+            double cost_gap = has_gap ? 2.0 * std::abs(k - k_gap) : 0.0;
 
             double cost = p_.w_collision * (p_.arc_length - clear) / p_.arc_length
                         + p_.w_lane * prox_l + p_.w_obstacle * prox_o + p_.w_blob * prox_b
                         + p_.w_curv * std::abs(k) + p_.w_smooth * std::abs(k - k_prev)
-                        + cost_heading;
+                        + cost_heading + cost_gap;
             if (hit) cost += 50.0;  // Çarpışan/şerit dışına çıkan yayları kesinlikle ele!
             if (cost < best.cost - 1e-4 || (std::abs(cost - best.cost) <= 1e-4 && k > best.k)) {
                 best.valid = true;
@@ -295,14 +291,14 @@ struct DriveCmd {
  */
 class DriveLogic {
 public:
-    double clear_min{0.35};        // m: bunun altı = tıkandı
+    double clear_min{0.25};        // m: bunun altı = tıkandı
     double clear_full_speed{2.5};  // m: bunun üstü = tam hız
     double min_speed_factor{0.25};
     double curve_slowdown{0.5};    // |k|/k_max ile hız düşüşü
     double rear_free_needed{0.8};  // m: geri gitmek için arkada gereken boşluk
-    double reverse_time{0.6};      // s
-    double pivot_time{0.5};        // s
-    double k_max{1.2};
+    double reverse_time{0.5};      // s
+    double pivot_time{0.4};        // s
+    double k_max{1.6};
 
     DriveCmd update(const PlanResult& plan, double rear_clear, double left_free, double right_free, double t) {
         DriveCmd cmd;

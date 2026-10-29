@@ -137,6 +137,14 @@ public:
         return prob_[static_cast<size_t>(cy) * width_ + cx];
     }
 
+    /** Kamera şerit veya dış engel noktasını haritaya ekleme */
+    void add_world_point(double wx, double wy, float delta = 0.85f) {
+        int cx, cy;
+        if (world_to_cell(wx, wy, cx, cy)) {
+            update_cell(cx, cy, delta);
+        }
+    }
+
 private:
     struct Pt { double x; double y; };
 

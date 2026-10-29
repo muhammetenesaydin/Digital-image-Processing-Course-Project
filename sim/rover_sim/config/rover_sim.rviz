@@ -129,7 +129,7 @@ Visualization Manager:
       Class: rviz_default_plugins/Map
       Color Scheme: costmap
       Draw Behind: false
-      Enabled: false
+      Enabled: true
       Name: Ortak_Harita_Costmap
       Topic:
         Depth: 5

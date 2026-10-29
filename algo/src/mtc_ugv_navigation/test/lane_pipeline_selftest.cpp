@@ -20,12 +20,13 @@ using namespace mtc_ugv_perception;
 
 struct Box { double x, y, h; };
 static const std::vector<Box> kBoxes = {
-    {15, -15, .5}, {-19.48, 16.40, .5}, {-21.58, 13.97, .5}, {-23.32, 6.39, .5}, {-23.92, 6.38, .5},
-    {-25.85, 1.56, .5}, {-26.36, 1.11, .5}, {-25.23, 1.06, .5}, {-26.56, -5.36, .5}, {-25.35, -5.50, .5},
-    {-21.31, -16.18, .5}, {-21.29, -15.58, .5}, {22.45, -15.37, .5}, {23.93, -10.92, .5}, {26.32, 6.02, .5},
-    {25.97, -7.58, .5}, {23.56, -4.34, .5}, {22.67, 16.63, .5}, {22.69, 16.03, .5}, {-25.95, -5.39, .5},
-    {-21.55, 13.39, .5}, {-26.02, 11.10, .5}, {-24.48, 14.05, .5}, {-21.79, -12.42, .5}, {-21.23, -12.72, .5},
-    {-22.38, -11.96, .5}, {-21.25, -15.06, .5}, {25.78, 6.02, .5}, {-16.22, -15.93, .5},
+    { 15.00, -15.00, .5}, {-16.22, -15.93, .5},
+    { 22.45, -15.37, .5}, { 23.93, -10.92, .5},
+    { 25.97,  -7.58, .5}, { 23.56,  -4.34, .5}, { 26.00,   6.02, .5},
+    { 22.20,  15.80, .5},
+    {-19.48,  16.40, .5}, {-21.57,  13.68, .5}, {-24.48,  14.05, .5}, {-26.02,  11.10, .5},
+    {-23.85,   6.38, .5}, {-26.00,   1.30, .5}, {-26.00,  -5.40, .5},
+    {-21.80, -12.35, .5}, {-21.30, -15.60, .5}
 };
 static const std::vector<cv::Point2d> kPotholes = {{24.8, 0.0}, {-15.8717, 14.7875}, {14.7634, 14.9538}};
 
@@ -186,6 +187,7 @@ static void rasterize(const std::vector<cv::Point2f>& pts, int n, float res, cv:
 struct CorridorRef {
     double target_yaw;
     double cross_track_err;
+    double nominal_k{0.0};
 };
 
 static CorridorRef get_corridor_ref(double x, double y, double lat_offset = 0.0) {
@@ -198,6 +200,7 @@ static CorridorRef get_corridor_ref(double x, double y, double lat_offset = 0.0)
         double target_r = 6.0 - lat_offset;
         ref.cross_track_err = target_r - r; // + = sola (içe doğru)
         ref.target_yaw = tangent;
+        ref.nominal_k = 1.0 / target_r;
     } else if (x >= 19.0 && y >= 9.0) {
         double phi = std::atan2(y - 9.0, x - 19.0);
         tangent = phi + M_PI / 2.0;
@@ -205,6 +208,7 @@ static CorridorRef get_corridor_ref(double x, double y, double lat_offset = 0.0)
         double target_r = 6.0 - lat_offset;
         ref.cross_track_err = target_r - r;
         ref.target_yaw = tangent;
+        ref.nominal_k = 1.0 / target_r;
     } else if (x <= -19.0 && y >= 9.0) {
         double phi = std::atan2(y - 9.0, x - (-19.0));
         tangent = phi + M_PI / 2.0;
@@ -212,6 +216,7 @@ static CorridorRef get_corridor_ref(double x, double y, double lat_offset = 0.0)
         double target_r = 6.0 - lat_offset;
         ref.cross_track_err = target_r - r;
         ref.target_yaw = tangent;
+        ref.nominal_k = 1.0 / target_r;
     } else if (x <= -19.0 && y <= -9.0) {
         double phi = std::atan2(y - (-9.0), x - (-19.0));
         tangent = phi + M_PI / 2.0;
@@ -219,26 +224,31 @@ static CorridorRef get_corridor_ref(double x, double y, double lat_offset = 0.0)
         double target_r = 6.0 - lat_offset;
         ref.cross_track_err = target_r - r;
         ref.target_yaw = tangent;
+        ref.nominal_k = 1.0 / target_r;
     } else if (y < 0 && std::abs(x) < 19.0) {
         // Güney düzlüğü: hedef y = -15 + lat_offset
         double target_y = -15.0 + lat_offset;
         ref.cross_track_err = y - target_y; // y > target_y ise sola sapmış
         ref.target_yaw = 0.0;
+        ref.nominal_k = 0.0;
     } else if (x > 0 && std::abs(y) < 9.0) {
         // Doğu düzlüğü: hedef x = 25 - lat_offset
         double target_x = 25.0 - lat_offset;
         ref.cross_track_err = target_x - x;
         ref.target_yaw = M_PI / 2.0;
+        ref.nominal_k = 0.0;
     } else if (y > 0 && std::abs(x) < 19.0) {
         // Kuzey düzlüğü: hedef y = 15 - lat_offset
         double target_y = 15.0 - lat_offset;
         ref.cross_track_err = target_y - y;
         ref.target_yaw = M_PI;
+        ref.nominal_k = 0.0;
     } else {
         // Batı düzlüğü: hedef x = -25 + lat_offset
         double target_x = -25.0 + lat_offset;
         ref.cross_track_err = x - target_x;
         ref.target_yaw = -M_PI / 2.0;
+        ref.nominal_k = 0.0;
     }
     // Stanley düzeltmesi: aracı hedef koridor merkezine yumuşakça yönelt
     ref.target_yaw = std::remainder(ref.target_yaw - std::atan(0.4 * ref.cross_track_err), 2.0 * M_PI);
@@ -346,7 +356,7 @@ int main(int argc, char** argv) {
                 if (deg > 30 && deg < 100) left_free = std::min<double>(left_free, r);
                 if (deg < -30 && deg > -100) right_free = std::min<double>(right_free, r);
 
-                if (ox > -0.7 && ox < 8.5) {
+                if (ox >= 0.5 && ox < 8.5) {
                     double gx = slam_pose.x + std::cos(slam_pose.yaw) * ox - std::sin(slam_pose.yaw) * oy;
                     double gy = slam_pose.y + std::sin(slam_pose.yaw) * ox + std::cos(slam_pose.yaw) * oy;
                     CorridorRef obs_ref = get_corridor_ref(gx, gy, 0.0);
@@ -359,14 +369,10 @@ int main(int argc, char** argv) {
                 }
             }
         }
-        double lat_offset = 0.0;
-        if (nearest_obs_fwd < 8.5) {
-            lat_offset = (nearest_obs_cte <= 0.1) ? 1.20 : -1.20;
-        }
         planner.set_masks(lane_mask, obs_mask, blob_mask);
-        CorridorRef ref = get_corridor_ref(slam_pose.x, slam_pose.y, lat_offset);
+        CorridorRef ref = get_corridor_ref(slam_pose.x, slam_pose.y, 0.0);
         double target_yaw_rel = normalize_angle_pi(ref.target_yaw - slam_pose.yaw);
-        PlanResult plan = planner.plan(k_prev, target_yaw_rel);
+        PlanResult plan = planner.plan(k_prev, target_yaw_rel, ref.nominal_k);
         DriveCmd cmd = logic.update(plan, rear, left_free, right_free, t);
         plan_time += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - p0).count();
         ++plan_n;
@@ -375,8 +381,10 @@ int main(int argc, char** argv) {
         switch (cmd.mode) {
             case DriveCmd::CRUISE:
                 v = v_max * cmd.speed_factor;
-                if (nearest_obs_fwd < 6.0) {
-                    v = std::min(v, 0.65);
+                if (nearest_obs_fwd < 3.5) {
+                    v = std::min(v, 0.50);
+                } else if (nearest_obs_fwd < 6.5) {
+                    v = std::min(v, 0.75);
                 }
                 w_d = cmd.curvature * v;
                 k_prev = cmd.curvature;
@@ -432,7 +440,13 @@ int main(int argc, char** argv) {
         for (const auto& d : dense) cl = std::min(cl, std::hypot(truth.x - d.x, truth.y - d.y));
         min_line_d = std::min(min_line_d, cl);
         min_cube_d = std::min(min_cube_d, cube_d);
-        if (viol) ++line_viol;
+        if (viol) {
+            if (line_viol == 0) {
+                std::printf(">>> ILK SERIT IHLALI: t=%.2f pos=(%.2f, %.2f) yaw=%.1f° ang=%.1f° min_cl=%.2f\n",
+                            t, truth.x, truth.y, truth.yaw * 180 / M_PI, cum_ang * 180 / M_PI, cl);
+            }
+            ++line_viol;
+        }
         if (coll) {
             if (collisions == 0) {
                 std::printf(">>> ILK CARPISMA: t=%.2f pos=(%.2f, %.2f) yaw=%.1f° ang=%.1f°\n",
@@ -455,6 +469,10 @@ int main(int argc, char** argv) {
         if (cum_ang > 2 * M_PI + 0.2) {
             lap_done = true;
             t_lap = t;
+        }
+        if (cum_ang * 180 / M_PI > 290.0 && steps % 10 == 0) {
+            std::printf("t=%5.1f pos=(%5.2f, %5.2f) yaw=%5.1f° k=%5.2f clear=%4.2f mode=%d\n",
+                        t, truth.x, truth.y, truth.yaw * 180 / M_PI, plan.k, plan.clear, cmd.mode);
         }
         if (verbose && steps % 20 == 0) {
             std::printf("t=%6.1f pos=(%6.1f,%6.1f) yaw=%6.1f k=%5.2f clear=%4.1f mode=%d lineD=%4.2f cubeD=%4.2f ang=%5.1f°\n", t,
