@@ -1,0 +1,26 @@
+# Waypoint listesi (x, y, hedef_hiz_m_s, kabul_yaricapi_m, aciklama)
+# Baslangic noktasi yaklasik: x=-1.058, y=-15.034
+# 1. Guney duzlugu (Doguya dogru ilerleme)
+5.0, -15.0, 1.2, 1.5, Guney_Duzlugu_Orta
+15.0, -15.0, 1.0, 1.5, Guneydogu_Viraj_Giris
+# 2. Guneydogu viraji (Kuzeye dogru donus)
+22.0, -10.0, 0.9, 1.8, Guneydogu_Viraj_1
+25.0, 0.0, 1.2, 1.8, Dogu_Duzlugu
+22.0, 10.0, 0.9, 1.8, Kuzeydogu_Viraj_1
+# 3. Kuzey duzlugu ve Waypoint 1_1
+15.0, 15.0, 1.0, 1.5, Kuzey_Giris
+12.07, 14.93, 1.1, 1.5, Waypoint_1_1
+# 4. Merkez gecisi ve Waypoint 2
+6.0, 10.0, 1.0, 1.5, Merkez_Yol_Giris
+0.0, 0.0, 1.0, 1.5, Waypoint_2_Merkez
+-6.0, 10.0, 1.0, 1.5, Kuzeybati_Gecis
+# 5. Kuzeybati bolgesi ve Waypoint 3_1
+-11.66, 15.06, 1.0, 1.5, Waypoint_3_1
+-18.0, 12.0, 0.9, 1.8, Kuzeybati_Viraj_Giris
+# 6. Bati duzlugu (Guneye dogru inis)
+-25.0, 0.0, 1.2, 1.8, Bati_Duzlugu
+-22.0, -10.0, 0.9, 1.8, Guneybati_Viraj_1
+-15.0, -15.0, 1.0, 1.5, Guneybati_Viraj_Cikis
+# 7. Baslangic / Bitis cizgisi
+0.0, -15.0, 1.0, 1.5, Bitis_Cizgisi
+
