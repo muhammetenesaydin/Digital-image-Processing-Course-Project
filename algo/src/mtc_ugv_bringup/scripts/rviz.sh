@@ -1,15 +1,6 @@
 #!/bin/bash
-# ==============================================================================
-# MTC UGV — RViz2 Görselleştirici Başlatıcı
-# ==============================================================================
-
-if [ -f /.dockerenv ]; then
-    source /opt/ros/humble/setup.bash
-    exec rviz2 -d /home/ros/rover_sim/config/rover_sim.rviz "$@"
-else
-    exec docker exec -it rover_sim bash -ic '
-    source /opt/ros/humble/setup.bash
-    exec rviz2 -d /home/ros/rover_sim/config/rover_sim.rviz "$@"
-    ' _ "$@"
+ROOT_DIR="/home/enes/Desktop/UGV"
+if [ ! -d "$ROOT_DIR" ]; then
+    ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 fi
-
+exec "$ROOT_DIR/rviz.sh" "$@"

@@ -1,4 +1,6 @@
 #!/bin/bash
-# Terminal 1: SITL + DDS ajanı + MAVProxy konsolu ve haritası (--console --map).
-xhost +local: >/dev/null 2>&1
-exec docker exec -it -e DISPLAY="${DISPLAY:-:1}" rover_sim bash -ic '~/rover_sim/run_sitl.sh "$@"' _ "$@"
+ROOT_DIR="/home/enes/Desktop/UGV"
+if [ ! -d "$ROOT_DIR" ]; then
+    ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fi
+exec "$ROOT_DIR/sitl.sh" "$@"

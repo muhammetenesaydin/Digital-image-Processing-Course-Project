@@ -1,3 +1,6 @@
 #!/bin/bash
-# Terminal 2: Gazebo + rover + ROS köprüsü. Argümanlar geçirilir, örn: ./gazebo.sh gui:=false
-exec docker exec -it -e DISPLAY="${DISPLAY:-:1}" rover_sim bash -ic '~/rover_sim/run_gazebo.sh "$@"' _ "$@"
+ROOT_DIR="/home/enes/Desktop/UGV"
+if [ ! -d "$ROOT_DIR" ]; then
+    ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fi
+exec "$ROOT_DIR/gazebo.sh" "$@"

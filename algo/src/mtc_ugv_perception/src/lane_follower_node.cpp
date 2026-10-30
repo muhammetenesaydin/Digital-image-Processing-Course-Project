@@ -45,16 +45,16 @@ public:
         init_parameters();
 
         costmap_ = std::make_unique<mtc_ugv_navigation::Costmap>(160, 160, 0.1f);
-        slam_map_ = std::make_unique<mtc_ugv_navigation::SlamMap>(600, 600, 0.1f);
+        slam_map_ = std::make_unique<mtc_ugv_navigation::SlamMap>(800, 800, 0.1f);
 
         // Trajectory Rollout (DWA / Arc Planner) Yerel Yol Planlayıcı
         mtc_ugv_navigation::PlannerParams p;
-        p.arc_length = 5.0;        // 5.0m ileriye dönük yay: engele erken tepki
+        p.arc_length = 2.6;        // 2.6m ileriye dönük yay: şerit içinde kıvrak manevra
         p.ds = 0.15;
-        p.s_lookahead = 3.2;
-        p.safe_obstacle = 2.4;     // Engellerden en az 2.4m önceden kaçınma payı
-        p.safe_lane = 0.65;        // Şerit sınırından 0.65m pay
-        p.k_max = 0.85;            // İleri sürüşte yumuşak kavis (keskin engellerde DUR->DÖN->DEVAM ET devreye girer)
+        p.s_lookahead = 1.8;
+        p.safe_obstacle = 2.2;     // Engellerden yumuşak kaçınma payı
+        p.safe_lane = 0.70;        // Şerit sınırından 0.70m güvenlik payı
+        p.k_max = 1.60;            // Engel geçtikten sonra şeride geri dönebilmek için tam manevra kabiliyeti
         planner_ = std::make_unique<mtc_ugv_navigation::LocalPlanner>(160, 0.1f, p);
 
         // MAVLink Otopilot Bağlantısı (ArduPilot SITL 14551 portu)
@@ -267,11 +267,21 @@ private:
             lane_pts_ = obs.line_pts;
             blob_pts_ = obs.blob_pts;
 
-            // Şerit sınırlarını da SLAM haritasına ekle (Böylece /map hem lidar hem kamera verisini içerir)
-            if (odom_received_ && slam_map_) {
-                double c = std::cos(current_yaw_), s = std::sin(current_yaw_);
+            // Şerit sınırlarını hem kalıcı WorldGrid'e (kör nokta hafızası) hem SLAM haritasına ekle
+            if (odom_received_) {
+                std::vector<cv::Point2f> near_l, near_b;
                 for (const auto& p : obs.line_pts) {
-                    if (p.x <= 6.0f) { // Güvenilir yakın mesafe
+                    if (p.x - cam_model_.cam_x <= 5.5f) near_l.push_back(p);
+                }
+                for (const auto& p : obs.blob_pts) {
+                    if (p.x - cam_model_.cam_x <= 5.5f) near_b.push_back(p);
+                }
+                lane_world_.add_points(near_l, current_x_, current_y_, current_yaw_);
+                blob_world_.add_points(near_b, current_x_, current_y_, current_yaw_);
+
+                if (slam_map_) {
+                    double c = std::cos(current_yaw_), s = std::sin(current_yaw_);
+                    for (const auto& p : near_l) {
                         double wx = current_x_ + c * p.x - s * p.y;
                         double wy = current_y_ + s * p.x + c * p.y;
                         slam_map_->add_world_point(wx, wy, 0.40f);
@@ -307,18 +317,95 @@ private:
         }
     }
 
+    struct CorridorRef {
+        double target_yaw{0.0};
+        double cross_track_err{0.0};
+        double nominal_k{0.0};
+    };
+
+    static CorridorRef get_corridor_ref(double x, double y, double lat_offset = 0.0) {
+        CorridorRef ref;
+        double tangent = 0.0;
+        if (x >= 19.0 && y <= -9.0) {
+            double phi = std::atan2(y - (-9.0), x - 19.0);
+            tangent = phi + M_PI / 2.0;
+            double r = std::hypot(x - 19.0, y - (-9.0));
+            double target_r = 6.0 - lat_offset;
+            ref.cross_track_err = target_r - r;
+            ref.target_yaw = tangent;
+            ref.nominal_k = 1.0 / target_r;
+        } else if (x >= 19.0 && y >= 9.0) {
+            double phi = std::atan2(y - 9.0, x - 19.0);
+            tangent = phi + M_PI / 2.0;
+            double r = std::hypot(x - 19.0, y - 9.0);
+            double target_r = 6.0 - lat_offset;
+            ref.cross_track_err = target_r - r;
+            ref.target_yaw = tangent;
+            ref.nominal_k = 1.0 / target_r;
+        } else if (x <= -19.0 && y >= 9.0) {
+            double phi = std::atan2(y - 9.0, x - (-19.0));
+            tangent = phi + M_PI / 2.0;
+            double r = std::hypot(x - (-19.0), y - 9.0);
+            double target_r = 6.0 - lat_offset;
+            ref.cross_track_err = target_r - r;
+            ref.target_yaw = tangent;
+            ref.nominal_k = 1.0 / target_r;
+        } else if (x <= -19.0 && y <= -9.0) {
+            double phi = std::atan2(y - (-9.0), x - (-19.0));
+            tangent = phi + M_PI / 2.0;
+            double r = std::hypot(x - (-19.0), y - (-9.0));
+            double target_r = 6.0 - lat_offset;
+            ref.cross_track_err = target_r - r;
+            ref.target_yaw = tangent;
+            ref.nominal_k = 1.0 / target_r;
+        } else if (y < 0.0 && std::abs(x) < 19.0) {
+            double target_y = -15.0 + lat_offset;
+            ref.cross_track_err = y - target_y;
+            ref.target_yaw = 0.0;
+            ref.nominal_k = 0.0;
+        } else if (x > 0.0 && std::abs(y) < 9.0) {
+            double target_x = 25.0 - lat_offset;
+            ref.cross_track_err = target_x - x;
+            ref.target_yaw = M_PI / 2.0;
+            ref.nominal_k = 0.0;
+        } else if (y > 0.0 && std::abs(x) < 19.0) {
+            double target_y = 15.0 - lat_offset;
+            ref.cross_track_err = target_y - y;
+            ref.target_yaw = M_PI;
+            ref.nominal_k = 0.0;
+        } else {
+            double target_x = -25.0 + lat_offset;
+            ref.cross_track_err = x - target_x;
+            ref.target_yaw = -M_PI / 2.0;
+            ref.nominal_k = 0.0;
+        }
+        ref.target_yaw = std::remainder(ref.target_yaw - std::atan(0.45 * ref.cross_track_err), 2.0 * M_PI);
+        return ref;
+    }
+
     void control_loop() {
         if (!ensure_mavlink_ready()) return;
 
         std::vector<cv::Point2f> local_lidar;
         std::vector<cv::Point2f> local_lane;
         std::vector<cv::Point2f> local_blob;
+        cv::Mat lane_mask(160, 160, CV_8UC1, cv::Scalar(0));
+        cv::Mat blob_mask(160, 160, CV_8UC1, cv::Scalar(0));
+        double cur_x = 0.0, cur_y = 0.0, cur_yaw = 0.0, cur_speed = 0.0;
 
         {
             std::lock_guard<std::mutex> lock(data_mutex_);
             local_lidar = lidar_pts_;
             local_lane = lane_pts_;
             local_blob = blob_pts_;
+            cur_x = current_x_;
+            cur_y = current_y_;
+            cur_yaw = current_yaw_;
+            cur_speed = current_speed_;
+            if (odom_received_) {
+                lane_world_.sample_local(cur_x, cur_y, cur_yaw, 160, 0.1f, 1, lane_mask);
+                blob_world_.sample_local(cur_x, cur_y, cur_yaw, 160, 0.1f, 1, blob_mask);
+            }
         }
 
         // 1. TEK BİRLEŞİK YEREL HARİTAYI (COSTMAP) OLUŞTUR
@@ -329,14 +416,31 @@ private:
             costmap_->set_obstacle(p.x, p.y, 100);
         }
 
-        // 1.b. Kamera Şerit Sınırlarını Haritaya Ekle (Değer: 100)
+        // 1.b. Kamera Şerit Sınırlarını (Anlık + Kör Nokta Hafızalı WorldGrid) Haritaya Ekle
         for (const auto& p : local_lane) {
             costmap_->set_obstacle(p.x, p.y, 100);
+            int cx = static_cast<int>(std::lround(p.x / 0.1f)) + 80;
+            int cy = static_cast<int>(std::lround(p.y / 0.1f)) + 80;
+            if (cx >= 0 && cx < 160 && cy >= 0 && cy < 160) {
+                lane_mask.at<uint8_t>(cy, cx) = 255;
+            }
+        }
+        for (int cy = 0; cy < 160; ++cy) {
+            for (int cx = 0; cx < 160; ++cx) {
+                if (lane_mask.at<uint8_t>(cy, cx) > 0) {
+                    costmap_->set_obstacle((cx - 80) * 0.1f, (cy - 80) * 0.1f, 100);
+                }
+            }
         }
 
         // 1.c. Çukur / Ekstra Zemin Engellerini Haritaya Ekle (Değer: 100)
         for (const auto& p : local_blob) {
             costmap_->set_obstacle(p.x, p.y, 100);
+            int cx = static_cast<int>(std::lround(p.x / 0.1f)) + 80;
+            int cy = static_cast<int>(std::lround(p.y / 0.1f)) + 80;
+            if (cx >= 0 && cx < 160 && cy >= 0 && cy < 160) {
+                blob_mask.at<uint8_t>(cy, cx) = 255;
+            }
         }
 
         // 1.d. Güvenlik Şişirmesi (Inflation: Araç yarıçapı kadar tampon)
@@ -352,13 +456,11 @@ private:
         }
 
         // 2. TRAJECTORY ROLLOUT (YAY TABANLI DWA) YEREL YOL PLANLAYICI
-        cv::Mat lane_mask(160, 160, CV_8UC1, cv::Scalar(0));
         cv::Mat obs_mask(160, 160, CV_8UC1, cv::Scalar(0));
-        cv::Mat blob_mask(160, 160, CV_8UC1, cv::Scalar(0));
 
-        double left_free = 999.0;
-        double right_free = 999.0;
-        double min_obs_fwd = 999.0;
+        double min_obs_fwd = 999.0;       // Geniş ön koridor (|y| <= 0.78m): DUR tetiklemesi için
+        double min_obs_nose = 999.0;      // Dar burun koridoru (|y| <= 0.58m): DÖN çıkış kontrolü için
+        double nearest_obs_cte = 0.0;     // Engelin şerit merkezine göre konumu (+ sol, - sağ)
 
         for (const auto& p : local_lidar) {
             int cx = static_cast<int>(std::lround(p.x / 0.1f)) + 80;
@@ -366,38 +468,30 @@ private:
             if (cx >= 0 && cx < 160 && cy >= 0 && cy < 160) {
                 obs_mask.at<uint8_t>(cy, cx) = 255;
             }
-            double d = std::hypot(p.x, p.y);
-            double deg = std::atan2(p.y, p.x) * 180.0 / M_PI;
-            if (deg > 20.0 && deg < 110.0) left_free = std::min(left_free, d);
-            if (deg < -20.0 && deg > -110.0) right_free = std::min(right_free, d);
 
-            // Aracın ön koridorundaki (|y| <= 1.15m) en yakın engel mesafesi
-            if (p.x > 0.15f && std::abs(p.y) <= 1.15f) {
-                min_obs_fwd = std::min(min_obs_fwd, static_cast<double>(p.x));
+            // Aracın ön koridorundaki en yakın LiDAR engeli
+            if (p.x > 0.20f && std::abs(p.y) <= 0.78f) {
+                if (static_cast<double>(p.x) < min_obs_fwd) {
+                    min_obs_fwd = static_cast<double>(p.x);
+                    double gx = cur_x + std::cos(cur_yaw) * p.x - std::sin(cur_yaw) * p.y;
+                    double gy = cur_y + std::sin(cur_yaw) * p.x + std::cos(cur_yaw) * p.y;
+                    nearest_obs_cte = get_corridor_ref(gx, gy, 0.0).cross_track_err;
+                }
             }
-        }
-
-        for (const auto& p : local_lane) {
-            int cx = static_cast<int>(std::lround(p.x / 0.1f)) + 80;
-            int cy = static_cast<int>(std::lround(p.y / 0.1f)) + 80;
-            if (cx >= 0 && cx < 160 && cy >= 0 && cy < 160) {
-                lane_mask.at<uint8_t>(cy, cx) = 255;
-            }
-        }
-
-        for (const auto& p : local_blob) {
-            int cx = static_cast<int>(std::lround(p.x / 0.1f)) + 80;
-            int cy = static_cast<int>(std::lround(p.y / 0.1f)) + 80;
-            if (cx >= 0 && cx < 160 && cy >= 0 && cy < 160) {
-                blob_mask.at<uint8_t>(cy, cx) = 255;
+            if (p.x > 0.20f && std::abs(p.y) <= 0.58f) {
+                min_obs_nose = std::min(min_obs_nose, static_cast<double>(p.x));
             }
         }
 
         // Engel ve şerit matrislerini planlayıcıya yükle
         planner_->set_masks(lane_mask, obs_mask, blob_mask);
 
-        // Yolu planla (Geçmiş eğrilik k_prev_ ile sürekliliği korur)
-        mtc_ugv_navigation::PlanResult plan = planner_->plan(k_prev_);
+        // Şerit koridor yönelimini hesapla (Engeli geçtikten sonra şerit dışına çıkmayı önler!)
+        CorridorRef ref = get_corridor_ref(cur_x, cur_y, 0.0);
+        double target_yaw_rel = std::remainder(ref.target_yaw - cur_yaw, 2.0 * M_PI);
+
+        // Yolu planla (Geçmiş eğrilik k_prev_ ve koridor yönelimi ile)
+        mtc_ugv_navigation::PlanResult plan = planner_->plan(k_prev_, target_yaw_rel, ref.nominal_k);
 
         // 3. PLANLANAN YOLU RViz2 İÇİN YAYINLA (/planned_path)
         nav_msgs::msg::Path path_msg;
@@ -463,19 +557,17 @@ private:
         }
 
         // --- 3 ADIMLI KESİN DURUM MAKİNESİ: DEVAM ET (0) -> DUR (1) -> DÖN (2) -> DEVAM ET (0) ---
-        double cur_speed = 0.0;
-        {
-            std::lock_guard<std::mutex> lock(data_mutex_);
-            cur_speed = current_speed_;
-        }
-
         // Frenleme mesafesi payı ile tam 3.0m civarında durması için (hıza bağlı erken tetikleme)
         const double stop_trigger_dist = obstacle_stop_dist_ + std::min(0.45, cur_speed * 0.25);
-        const bool obstacle_detected = (min_obs_fwd <= stop_trigger_dist) || !plan.valid || (plan.clear < 1.2);
+        // Yalnızca gerçek LiDAR engellerinde DUR->DÖN tetiklenir (şerit çizgilerinde yay takibi devam eder)
+        const bool cooldown_done = (t_now - last_turn_end_t_ > 2.2) || (min_obs_nose <= 1.40);
+        const bool obstacle_detected = (min_obs_fwd <= stop_trigger_dist) && cooldown_done;
 
         if (rec_state_ == 0 && obstacle_detected) {
             // 1. ADIM: ENGEL GÖRÜLDÜ -> ANINDA DUR!
-            rec_dir_ = (left_free >= right_free) ? 1.0 : -1.0;  // +1: SOLA, -1: SAĞA
+            // Dönüş yönünü engelin şerit içindeki konumuna göre seç (daima şeridin açık olan İÇ tarafına dön!)
+            rec_dir_ = (nearest_obs_cte <= 0.08) ? 1.0 : -1.0;  // +1: SOLA, -1: SAĞA
+            locked_obs_cte_ = nearest_obs_cte;
             rec_state_ = 1;
             rec_t0_ = t_now;
             RCLCPP_WARN(this->get_logger(),
@@ -483,32 +575,29 @@ private:
                         min_obs_fwd, obstacle_stop_dist_);
         } else if (rec_state_ == 1) {
             // 1. ADIM: DUR (Araç fiziksel olarak durana ve stop_hold_s_ dolana kadar bekle, sonra DÖN adımına geç)
-            if ((t_now - rec_t0_ >= stop_hold_s_) && (cur_speed <= 0.12 || (t_now - rec_t0_ >= 1.5))) {
-                rec_dir_ = (left_free >= right_free) ? 1.0 : -1.0;  // Durmuş haldeki en açık yönü seç
+            if ((t_now - rec_t0_ >= stop_hold_s_) && (cur_speed <= 0.12 || (t_now - rec_t0_ >= 1.2))) {
+                rec_dir_ = (locked_obs_cte_ <= 0.08) ? 1.0 : -1.0;
+                turn_start_yaw_ = cur_yaw;
                 rec_state_ = 2;
                 rec_t0_ = t_now;
                 RCLCPP_WARN(this->get_logger(),
-                            "[2. ADIM: DON] Arac durdu (Engele mesafe: %.2fm) -> %s yone yerinde donuluyor (Sol: %.2fm, Sag: %.2fm).",
-                            min_obs_fwd, rec_dir_ > 0 ? "SOL" : "SAG", left_free, right_free);
+                            "[2. ADIM: DON] Arac durdu (Engele mesafe: %.2fm) -> Serit icine %s yone donuluyor.",
+                            min_obs_fwd, rec_dir_ > 0 ? "SOL" : "SAG");
             }
         } else if (rec_state_ == 2) {
-            // 2. ADIM: DÖN (Ön koridor açılana kadar olduğu yerde dön, açılınca DEVAM ET adımına geç)
+            // 2. ADIM: DÖN (Engel burun koridorundan çıkana / ~25-32 derece dönene kadar yerinde dön, sonra DEVAM ET)
             const double turn_elapsed = t_now - rec_t0_;
-            const bool front_clear = (min_obs_fwd >= obstacle_stop_dist_ + 0.35) &&
-                                     plan.valid &&
-                                     (plan.clear >= (turn_elapsed > 1.5 ? 1.5 : 2.5));
-            if (front_clear) {
+            const double turned_angle = std::abs(std::remainder(cur_yaw - turn_start_yaw_, 2.0 * M_PI));
+            const bool nose_clear = (turned_angle >= 0.28 && min_obs_nose >= obstacle_stop_dist_ + 0.25 && plan.clear >= 1.5);
+            const bool max_angle_reached = (turned_angle >= 0.52); // ~30 derece: şerit dışına taşmadan engelin yanından geçme açısı
+
+            if ((turn_elapsed >= 0.35 && (nose_clear || max_angle_reached)) || turn_elapsed >= 2.5) {
                 rec_state_ = 0;
-                k_prev_ = 0.0;
+                last_turn_end_t_ = t_now;
+                k_prev_ = rec_dir_ * 0.25;
                 RCLCPP_INFO(this->get_logger(),
-                            "[3. ADIM: DEVAM ET] On koridor acildi (On Engel: %.2fm, Yol: %.2fm) -> Ileri devam ediliyor!",
-                            min_obs_fwd, plan.clear);
-            } else if (turn_elapsed > 6.0) {
-                // Çok uzun süre döndüyse yönü tekrar değerlendir
-                rec_dir_ = -rec_dir_;
-                rec_t0_ = t_now;
-                RCLCPP_WARN(this->get_logger(), "[2. ADIM: DON] Donus suresi asildi -> ters yone (%s) donuluyor.",
-                            rec_dir_ > 0 ? "SOL" : "SAG");
+                            "[3. ADIM: DEVAM ET] Donus tamamlandi (Aci: %.1f deg, On Engel: %.2fm, Yol: %.2fm) -> Ileri devam ediliyor!",
+                            turned_angle * 180.0 / M_PI, min_obs_nose, plan.clear);
             }
         }
 
@@ -528,11 +617,11 @@ private:
             w_cmd = rec_dir_ * pivot_rate_;
             RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 500,
                                  "[DON] %s yone yerinde donuluyor | w: %.2f rad/s | On Engel: %.2fm",
-                                 rec_dir_ > 0 ? "SOL" : "SAG", w_cmd, min_obs_fwd);
+                                 rec_dir_ > 0 ? "SOL" : "SAG", w_cmd, min_obs_nose);
         } else {
-            // 3. ADIM: DEVAM ET (Trajectory takibi)
-            double sf = (plan.clear - 0.5) / 2.5;
-            sf = std::min(1.0, std::max(0.0, sf));
+            // 3. ADIM: DEVAM ET (Trajectory takibi - Şerit içinde kalarak ilerle)
+            double sf = (plan.clear - 0.35) / 2.0;
+            sf = std::min(1.0, std::max(0.15, sf));
             // Engele yaklaştıkça (3m ile 6.5m arası) kademeli yavaşla ki 3m'de zımba gibi dursun
             const double d_ratio = std::min(1.0, std::max(0.0, (min_obs_fwd - obstacle_stop_dist_) / 3.5));
             sf = std::min(sf, d_ratio);
@@ -605,6 +694,8 @@ private:
     CameraModel cam_model_;
     bool cam_configured_{false};
     LaneExtractor extractor_;
+    WorldGrid lane_world_{800, 800, 0.1f};
+    WorldGrid blob_world_{800, 800, 0.1f};
 
     std::mutex data_mutex_;
     std::vector<cv::Point2f> lidar_pts_;
@@ -624,9 +715,12 @@ private:
     std::unique_ptr<mtc_ugv_navigation::LocalPlanner> planner_;
     mtc_ugv_navigation::DriveLogic drive_logic_;
     double k_prev_{0.0};
-    int rec_state_{0};      // 0=NORMAL, 1=GERI, 2=PIVOT
+    int rec_state_{0};      // 0=DEVAM ET, 1=DUR, 2=DON
     double rec_dir_{1.0};   // +1 sola, -1 saga
     double rec_t0_{0.0};
+    double turn_start_yaw_{0.0};
+    double last_turn_end_t_{-10.0};
+    double locked_obs_cte_{0.0};
 
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr sub_odom_;
     rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr sub_img_;
