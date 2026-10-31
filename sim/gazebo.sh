@@ -1,6 +1,3 @@
 #!/bin/bash
-ROOT_DIR="/home/enes/Desktop/UGV"
-if [ ! -d "$ROOT_DIR" ]; then
-    ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-fi
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 exec "$ROOT_DIR/gazebo.sh" "$@"
