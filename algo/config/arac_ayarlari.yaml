@@ -1,0 +1,116 @@
+# ==============================================================================
+# MTC UGV — Araç Kontrol, Hız, APF ve Birleşik Harita Konfigürasyon Dosyası
+# ==============================================================================
+# Bu dosyayı güncelleyip './baslat.sh' çalıştırdığınızda
+# C++ KODUNU TEKRAR DERLEMENİZE GEREK KALMADAN tüm ayarlar anında uygulanır.
+#
+# PWM Referansı (ArduPilot RC Override):
+#   - 1500: Nötr / Durma
+#   - Gaz (Throttle):
+#       * 1500 altı: Geri vites (1400 - 1460)
+#       * 1500 üstü: İleri sürüş (1620: Viraj/Dönüş taban hızı, 1850-1900: Maksimum Düzlük Hızı)
+#   - Yön (Steering):
+#       * 1500 altı: SOLA DÖNÜŞ (1100 - 1450)
+#       * 1500 üstü: SAĞA DÖNÜŞ (1550 - 1900)
+# ==============================================================================
+
+/**:
+  ros__parameters:
+    # --------------------------------------------------------------------------
+    # 1. HIZ VE GAZ PARAMETRELERİ (THROTTLE PWM)
+    # --------------------------------------------------------------------------
+    # Normal düzlük seyir gazı: Düz yolda aracın çıkacağı MAKSİMUM hız (1850 - 1900)
+    cruise_throttle_pwm: 1880
+
+    # Virajlarda veya şerit dönüşlerinde düşülecek güvenli taban gaz (1560 - 1600)
+    min_throttle_pwm: 1580
+
+    # Önünde engel algılandığında manevra ve kaçış hızı (1620 - 1660)
+    avoid_throttle_pwm: 1640
+
+    # Kritik engele toslama durumunda kurtarma geri vites gazı (1400 - 1440)
+    reverse_throttle_pwm: 1340
+
+    # --------------------------------------------------------------------------
+    # 2. ENGEL ALGILAMA VE GÜVENLİK MESAFELERİ (LIDAR EŞİKLERİ)
+    # --------------------------------------------------------------------------
+    # Uzaktan algılama mesafesi (metre): Yüksek hızda araca erkenden kaçış kavisini çizdirir
+    obstacle_safety_dist: 5.50
+
+    # Sert kaçış mesafesi (metre): Bu mesafede avoid_throttle_pwm ile tam manevra yapar
+    obstacle_critical_dist: 2.50
+
+    # Acil durma / Geri vites eşiği (metre): Bunun altında çarpmamak için geri vitese geçer
+    obstacle_stop_dist: 3.00
+
+    # ==========================================================================
+    # GUIDED MOD HIZ PARAMETRELERİ (otonom sürüş YALNIZCA araç GUIDED'dayken çalışır)
+    # ==========================================================================
+    # Otopilota yazılan WP_SPEED (m/s); komutlar bunun oranı olarak gider
+    guided_wp_speed: 1.6
+    # Açık yolda seyir hızı (m/s) — guided_wp_speed'i geçmemeli
+    cruise_speed_mps: 1.5
+    # Engele yakın / virajdaki taban hız (m/s)
+    min_speed_mps: 0.6
+    # Geri vites hızı (m/s)
+    reverse_speed_mps: 0.5
+    # Yerinde dönüş hızı (rad/s)
+    pivot_rate_rps: 1.0
+    # Seyirde maksimum dönüş hızı (rad/s)
+    max_yaw_rate_rps: 1.0
+    # Engel görünce tam durma süresi (s)
+    stop_hold_s: 0.5
+
+    # Acil geri viteste sola kaçış direksiyon PWM (1500 altı = SOL)
+    avoid_steer_left_pwm: 1180
+
+    # Acil geri viteste sağa kaçış direksiyon PWM (1500 üstü = SAĞ)
+    avoid_steer_right_pwm: 1820
+
+    # --------------------------------------------------------------------------
+    # 3. YAPAY POTANSİYEL ALANLAR (APF) PARAMETRELERİ
+    # --------------------------------------------------------------------------
+    # İleriye doğru çekim kuvveti katsayısı (K_att)
+    apf_k_att: 1.50
+
+    # Şerit merkezine çekim kuvveti katsayısı (K_lane_att)
+    apf_k_lane: 2.00
+
+    # LiDAR engellerinden itici kuvvet katsayısı (K_rep_obs)
+    apf_k_rep_obs: 2.80
+
+    # Kamera şerit sınırlarından itici kuvvet katsayısı (K_rep_lane)
+    apf_k_rep_lane: 1.50
+
+    # LiDAR engellerinin etki yarıçapı (metre): Bu mesafeden itibaren itme başlar
+    apf_obs_influence: 5.00
+
+    # Şerit sınırlarının etki mesafesi (metre): Şerit çizgisine bu kadar yaklaşınca içeri iter
+    apf_lane_influence: 1.80
+
+    # APF hedef açısını direksiyon PWM farkına dönüştürme kazancı (PWM/radyan)
+    apf_steer_gain: 420.0
+
+    # Direksiyon minimum sol PWM limiti
+    min_steer_pwm: 1100
+
+    # Direksiyon maksimum sağ PWM limiti
+    max_steer_pwm: 1900
+
+    # --------------------------------------------------------------------------
+    # 4. KAMERA VE ŞERİT GÖRÜNTÜ İŞLEME (ZED KAMERA)
+    # --------------------------------------------------------------------------
+    # Kamera ROS konusu
+    camera_topic: "/camera/image_raw"
+
+    # Beyaz şerit parlaklık (Value) alt eşiği (0-255)
+    white_val_min: 170
+
+    # Beyaz şerit doygunluk (Saturation) üst eşiği (0-255)
+    white_sat_max: 60
+
+    # --------------------------------------------------------------------------
+    # 5. OTOPİLOT VE İLETİŞİM
+    # --------------------------------------------------------------------------
+    # ArduPilot SITL MAVLink UDP portu
+    mav_port: 14551

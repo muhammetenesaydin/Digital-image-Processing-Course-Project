@@ -12,6 +12,7 @@ log/
 
 # Paket içi derleme kalıntıları
 otonomi/build/
+algo/build/
 rover-sim-main/rover_sim/rover_nav_cpp/build/
 
 # ==========================================
@@ -34,6 +35,7 @@ compile_commands.json
 # Çalıştırılabilir derlenmiş ikili (binary) dosyalar
 otonomi_node
 rover_nav_node
+waypoint_follower_node
 
 # ==========================================
 # Python Kalıntıları
@@ -61,6 +63,7 @@ env/
 *.db3
 *.mcap
 .ros/
+
 
 # ==========================================
 # Editör ve İşletim Sistemi Kalıntıları

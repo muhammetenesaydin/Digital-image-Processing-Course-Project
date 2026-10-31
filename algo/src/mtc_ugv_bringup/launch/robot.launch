@@ -1,0 +1,20 @@
+<launch>
+    <!-- Ana Robot Başlatma Dosyası -->
+    <!-- 1. Sensörler ve Donanım -->
+    <include file="$(find mtc_ugv_bringup)/launch/sensors.launch" />
+
+    <!-- 2. Araç Kontrolü ve Pixhawk Köprüsü -->
+    <include file="$(find mtc_ugv_control)/launch/control.launch" />
+
+    <!-- 3. Güvenlik ve E-Stop İzleyici (Opsiyonel) -->
+    <!-- <include file="$(find mtc_ugv_safety)/launch/safety.launch" /> -->
+
+    <!-- 4. Algılama (Şerit & Engel) -->
+    <include file="$(find mtc_ugv_perception)/launch/perception.launch" />
+
+    <!-- 5. Navigasyon & Waypoint Takibi -->
+    <include file="$(find mtc_ugv_navigation)/launch/navigation.launch" />
+
+    <!-- 6. Görev Yöneticisi -->
+    <include file="$(find mtc_ugv_mission)/launch/mission_manager.launch" />
+</launch>

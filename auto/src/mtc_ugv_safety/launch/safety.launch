@@ -1,3 +1,0 @@
-<launch>
-    <node name="safety_watchdog" pkg="mtc_ugv_safety" type="safety_watchdog_node" output="screen" />
-</launch>
