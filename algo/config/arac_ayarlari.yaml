@@ -104,10 +104,10 @@
     camera_topic: "/camera/image_raw"
 
     # Beyaz şerit parlaklık (Value) alt eşiği (0-255)
-    white_val_min: 170
+    white_val_min: 160
 
     # Beyaz şerit doygunluk (Saturation) üst eşiği (0-255)
-    white_sat_max: 60
+    white_sat_max: 65
 
     # --------------------------------------------------------------------------
     # 5. OTOPİLOT VE İLETİŞİM

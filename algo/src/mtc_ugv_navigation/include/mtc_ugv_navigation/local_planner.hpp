@@ -9,28 +9,28 @@
 namespace mtc_ugv_navigation {
 
 struct PlannerParams {
-    double arc_length{2.2};        // m: ileriye bakış yay uzunluğu
+    double arc_length{3.5};        // m: manevra ve engel algılama horizonu
     double ds{0.15};               // m: yay örnekleme adımı
     double s_start{0.20};          // m: ilk kontrol noktası
     double k_max{1.6};             // 1/m: çevik dönüş kabiliyeti
     double k_step{0.05};           // 1/m: hassas yay arama
     // Sert güvenlik yarıçapları
-    double r_lane{0.55};
-    double r_obstacle{0.70};
+    double r_lane{0.50};
+    double r_obstacle{0.60};
     // Yumuşak güvenlik
-    double safe_lane{0.70};        // 0.70m: şerit çizgisine yaklaşma toleransı
-    double safe_obstacle{2.2};     // 2.2m: engelden yumuşakça kaçınma
+    double safe_lane{0.55};        // 0.55m: şerit çizgisine yaklaşma toleransı
+    double safe_obstacle{2.2};     // 2.2m: engelden yumuşakça erkenden kaçınma
     // Çukur / start çizgisi
     double r_blob{0.30};
     double safe_blob{0.9};
-    double w_collision{6.0};
-    double w_lane{1.8};
-    double w_obstacle{2.5};
+    double w_collision{8.0};
+    double w_lane{2.0};
+    double w_obstacle{5.0};        // Engelden kaçınma maliyetini baskın yap
     double w_blob{0.6};
-    double w_curv{0.04};
-    double w_smooth{0.12};
-    double w_heading{3.5};         // güçlü koridor/hedef yön takibi
-    double s_lookahead{1.8};       // yön kontrolü için bakış mesafesi (m)
+    double w_curv{0.03};
+    double w_smooth{0.10};
+    double w_heading{1.0};         // Engelin üstüne zorlamak yerine kaçışa izin ver
+    double s_lookahead{2.0};       // yön kontrolü için bakış mesafesi (m)
 };
 
 struct PlanResult {
@@ -79,8 +79,8 @@ public:
     bool find_corridor_gap(double lookahead, double& target_y, double& gap_width) const {
         // base_link x = lookahead kesitinde y koordinatını tara (-2.2m .. +2.2m)
         const double y_min = -2.2, y_max = 2.2, dy = 0.05;
-        const double min_clear_lane = 0.58; // robot yarı genişliği (0.45) + min pay (şerit dışına taşmayı önle)
-        const double min_clear_obs  = 0.55; // engel güvenliği
+        const double min_clear_lane = 0.45; // robot yarı genişliği + min pay (şerit dışına taşmayı önle)
+        const double min_clear_obs  = 0.38; // engel güvenliği
 
         struct Gap { double start, end, width, center; };
         std::vector<Gap> gaps;
@@ -95,7 +95,7 @@ public:
             } else {
                 if (cur_start > -900.0) {
                     double w = y - cur_start;
-                    if (w >= 0.45) { // en az robotun geçebileceği genişlik
+                    if (w >= 0.30) { // en az robotun geçebileceği genişlik
                         gaps.push_back({cur_start, y, w, (cur_start + y) / 2.0});
                     }
                     cur_start = -999.0;
@@ -104,7 +104,7 @@ public:
         }
         if (cur_start > -900.0) {
             double w = y_max - cur_start;
-            if (w >= 0.45) gaps.push_back({cur_start, y_max, w, (cur_start + y_max) / 2.0});
+            if (w >= 0.30) gaps.push_back({cur_start, y_max, w, (cur_start + y_max) / 2.0});
         }
 
         if (gaps.empty()) return false;
@@ -128,10 +128,10 @@ public:
     PlanResult plan(double k_prev, double target_yaw_rel = 0.0, double nominal_k = 0.0) const {
         PlanResult best;
         best.cost = 1e18;
-        const double hw = 0.45;  // robot yarı genişliği (m)
-        const double hl = 0.65;  // robot yarı uzunluğu (m)
-        const double margin_lane = 0.12; // şerit çizgisine izin verilen min pay (m)
-        const double margin_obs  = 0.20; // LiDAR engeline izin verilen min pay (m) - dinamik gecikme payı eklendi
+        const double hw = 0.36;  // gerçek robot yarı genişliği (0.30m gövde + tekerlek)
+        const double hl = 0.55;  // gerçek robot yarı uzunluğu (m)
+        const double margin_lane = 0.10; // şerit çizgisine izin verilen min pay (m)
+        const double margin_obs  = 0.28; // LiDAR engeline izin verilen min pay (m)
 
         double gap_y = 0.0, gap_w = 0.0;
         bool has_gap = find_corridor_gap(p_.s_lookahead, gap_y, gap_w);
@@ -214,10 +214,20 @@ public:
             }
         }
         if (best.valid) {
-            for (double s = 0.0; s <= std::max(best.clear, 0.3) + 1e-9; s += 0.2) {
-                double x, y;
-                arc_point(best.k, s, x, y);
-                best.path.emplace_back(static_cast<float>(x), static_cast<float>(y));
+            double last_x = 0.0, last_y = 0.0;
+            double s_arc = std::max(best.clear, 0.3);
+            for (double s = 0.0; s <= s_arc + 1e-9; s += 0.15) {
+                arc_point(best.k, s, last_x, last_y);
+                best.path.emplace_back(static_cast<float>(last_x), static_cast<float>(last_y));
+            }
+            // Görsel planlanan yolu RViz'de ileriye doğru 5 metreye kadar uzat (düzgün önizleme)
+            double psi_end = best.k * s_arc;
+            double c_end = std::cos(psi_end), s_end = std::sin(psi_end);
+            for (double s = s_arc + 0.20; s <= 5.0; s += 0.20) {
+                double ext_s = s - s_arc;
+                double px = last_x + ext_s * c_end;
+                double py = last_y + ext_s * s_end;
+                best.path.emplace_back(static_cast<float>(px), static_cast<float>(py));
             }
         }
         return best;

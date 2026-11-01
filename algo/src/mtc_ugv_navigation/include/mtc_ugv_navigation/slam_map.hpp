@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <string>
 #include <cstdint>
+#include <mutex>
 
 #include "rclcpp/rclcpp.hpp"
 #include "nav_msgs/msg/occupancy_grid.hpp"
@@ -42,6 +43,7 @@ public:
         : width_(width_cells), height_(height_cells), resolution_(resolution_m) {
         log_odds_.assign(static_cast<size_t>(width_) * height_, 0.0f);
         prob_.assign(static_cast<size_t>(width_) * height_, 0.5f);
+        lane_grid_.assign(static_cast<size_t>(width_) * height_, 0);
     }
 
     const Pose2D& pose() const { return pose_; }
@@ -49,12 +51,14 @@ public:
     double last_correction_xy() const { return last_corr_xy_; }
     double last_correction_yaw() const { return last_corr_yaw_; }
     int scan_count() const { return scan_count_; }
+    bool use_scan_matching{false};  // true: deneysel Hector tarama eslestirme; false: EKF odometrisine tam kilitli (sifir kayma)
 
     /**
      * @brief Yeni LiDAR taramasını işler ve düzeltilmiş (SLAM) pozu döndürür.
      * @param odom Odometriden gelen anlık poz.
      */
     Pose2D process_scan(const Pose2D& odom, const sensor_msgs::msg::LaserScan& scan) {
+        std::lock_guard<std::mutex> lock(map_mutex_);
         std::vector<Pt> pts;
         pts.reserve(scan.ranges.size());
         const float r_lo = scan.range_min + 0.05f;
@@ -67,31 +71,41 @@ public:
             }
         }
 
-        if (!initialized_) {
+        if (!use_scan_matching) {
+            // Güvenilir EKF odometrisine tam kilitli haritalama (açısal kayma ve hayalet katmanlar sıfırlanır)
             pose_ = odom;
             prev_odom_ = odom;
             initialized_ = true;
+            matched_ = true;
+            last_corr_xy_ = 0.0;
+            last_corr_yaw_ = 0.0;
         } else {
-            // Odometri deltası (önceki odom çerçevesinde) → SLAM pozuna uygula
-            double dx = odom.x - prev_odom_.x;
-            double dy = odom.y - prev_odom_.y;
-            double c = std::cos(prev_odom_.yaw), s = std::sin(prev_odom_.yaw);
-            double lx = c * dx + s * dy;
-            double ly = -s * dx + c * dy;
-            double lyaw = normalize_angle_pi(odom.yaw - prev_odom_.yaw);
+            if (!initialized_) {
+                pose_ = odom;
+                prev_odom_ = odom;
+                initialized_ = true;
+            } else {
+                // Odometri deltası (önceki odom çerçevesinde) → SLAM pozuna uygula
+                double dx = odom.x - prev_odom_.x;
+                double dy = odom.y - prev_odom_.y;
+                double c = std::cos(prev_odom_.yaw), s = std::sin(prev_odom_.yaw);
+                double lx = c * dx + s * dy;
+                double ly = -s * dx + c * dy;
+                double lyaw = normalize_angle_pi(odom.yaw - prev_odom_.yaw);
 
-            double cp = std::cos(pose_.yaw), sp = std::sin(pose_.yaw);
-            pose_.x += cp * lx - sp * ly;
-            pose_.y += sp * lx + cp * ly;
-            pose_.yaw = normalize_angle_pi(pose_.yaw + lyaw);
-            prev_odom_ = odom;
-        }
+                double cp = std::cos(pose_.yaw), sp = std::sin(pose_.yaw);
+                pose_.x += cp * lx - sp * ly;
+                pose_.y += sp * lx + cp * ly;
+                pose_.yaw = normalize_angle_pi(pose_.yaw + lyaw);
+                prev_odom_ = odom;
+            }
 
-        matched_ = false;
-        last_corr_xy_ = 0.0;
-        last_corr_yaw_ = 0.0;
-        if (scan_count_ >= 3 && pts.size() >= 20) {
-            matched_ = match(pts);
+            matched_ = false;
+            last_corr_xy_ = 0.0;
+            last_corr_yaw_ = 0.0;
+            if (scan_count_ >= 3 && pts.size() >= 20) {
+                matched_ = match(pts);
+            }
         }
 
         integrate(pts, scan);
@@ -107,6 +121,7 @@ public:
     }
 
     nav_msgs::msg::OccupancyGrid to_ros_msg(const std::string& frame_id, const rclcpp::Time& stamp) const {
+        std::lock_guard<std::mutex> lock(map_mutex_);
         nav_msgs::msg::OccupancyGrid msg;
         msg.header.stamp = stamp;
         msg.header.frame_id = frame_id;
@@ -121,8 +136,11 @@ public:
 
         msg.data.resize(log_odds_.size());
         for (size_t i = 0; i < log_odds_.size(); ++i) {
-            if (std::abs(log_odds_[i]) < 0.05f) {
-                msg.data[i] = -1;  // bilinmiyor
+            if (lane_grid_[i] >= 3) {
+                // Kamera tarafından en az 3 karede teyit edilen yol sınır çizgisi (Siyah)
+                msg.data[i] = 100;
+            } else if (std::abs(log_odds_[i]) < 0.05f) {
+                msg.data[i] = -1;  // bilinmiyor (gri)
             } else {
                 msg.data[i] = static_cast<int8_t>(std::lround(prob_[i] * 100.0f));
             }
@@ -130,19 +148,51 @@ public:
         return msg;
     }
 
+    struct Point2D { double x; double y; };
+
     /** Test/debug: hücre doluluk olasılığı. */
     float prob_at_world(double wx, double wy) const {
+        std::lock_guard<std::mutex> lock(map_mutex_);
         int cx, cy;
         if (!world_to_cell(wx, wy, cx, cy)) return 0.5f;
         return prob_[static_cast<size_t>(cy) * width_ + cx];
     }
 
-    /** Kamera şerit veya dış engel noktasını haritaya ekleme */
-    void add_world_point(double wx, double wy, float delta = 0.85f) {
-        int cx, cy;
-        if (world_to_cell(wx, wy, cx, cy)) {
-            update_cell(cx, cy, delta);
+    /** Kamera şerit veya yol sınır noktalarını haritaya kalıcı olarak ekler (kare başına tekil sayım) */
+    void add_lane_points(const std::vector<Point2D>& pts) {
+        std::lock_guard<std::mutex> lock(map_mutex_);
+        std::vector<int> idx;
+        idx.reserve(pts.size());
+        for (const auto& p : pts) {
+            int cx, cy;
+            if (world_to_cell(p.x, p.y, cx, cy)) {
+                idx.push_back(cy * width_ + cx);
+            }
         }
+        std::sort(idx.begin(), idx.end());
+        idx.erase(std::unique(idx.begin(), idx.end()), idx.end());
+        for (int i : idx) {
+            if (lane_grid_[i] < 30) {
+                lane_grid_[i]++;
+            }
+        }
+    }
+
+    /** Tekil nokta ekleme */
+    void add_lane_point(double wx, double wy) {
+        std::lock_guard<std::mutex> lock(map_mutex_);
+        int cx, cy;
+        if (!world_to_cell(wx, wy, cx, cy)) return;
+        size_t idx = static_cast<size_t>(cy) * width_ + cx;
+        if (lane_grid_[idx] < 30) {
+            lane_grid_[idx]++;
+        }
+    }
+
+    /** Kamera şerit veya dış engel noktasını haritaya ekleme (uyumluluk) */
+    void add_world_point(double wx, double wy, float delta = 0.85f) {
+        (void)delta;
+        add_lane_point(wx, wy);
     }
 
 private:
@@ -294,7 +344,11 @@ private:
         int err = dx - dy;
         int cx = x0, cy = y0;
         while (cx != x1 || cy != y1) {
-            update_cell(cx, cy, -0.4f);
+            size_t idx = static_cast<size_t>(cy) * width_ + cx;
+            // Zemindeki şerit çizgisini havadan geçen LiDAR ışını silmesin (en az 3 kare teyitli)
+            if (lane_grid_[idx] < 3) {
+                update_cell(cx, cy, -0.4f);
+            }
             int e2 = 2 * err;
             if (e2 > -dy) { err -= dy; cx += sx; }
             if (e2 < dx) { err += dx; cy += sy; }
@@ -306,6 +360,8 @@ private:
     float resolution_;
     std::vector<float> log_odds_;
     std::vector<float> prob_;
+    std::vector<uint8_t> lane_grid_;
+    mutable std::mutex map_mutex_;
 
     Pose2D pose_;
     Pose2D prev_odom_;

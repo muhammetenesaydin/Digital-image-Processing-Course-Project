@@ -69,11 +69,11 @@ struct LaneObservation {
  */
 class LaneExtractor {
 public:
-    int white_sat_max{60};
-    int white_val_min{170};
+    int white_sat_max{65};
+    int white_val_min{160};
     bool use_yellow{true};
     double blob_max_extent{1.1};   // m: bu değerin altındaki lekeler "blob"
-    int min_area_px{3};
+    int min_area_px{4};
 
     LaneObservation extract(const cv::Mat& bgr, const CameraModel& cam) const {
         LaneObservation obs;
@@ -91,9 +91,14 @@ public:
         mask = white;
         if (use_yellow) {
             cv::Mat yellow;
-            cv::inRange(hsv, cv::Scalar(15, 80, 90), cv::Scalar(38, 255, 255), yellow);
+            cv::inRange(hsv, cv::Scalar(15, 70, 80), cv::Scalar(38, 255, 255), yellow);
             cv::bitwise_or(white, yellow, mask);
         }
+
+        // Morfolojik filtre: Kesik şerit piksellerini birleştir, tekil parazitleri temizle
+        cv::Mat kernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+        cv::morphologyEx(mask, mask, cv::MORPH_CLOSE, kernel);
+
         obs.mask = mask;
 
         cv::Mat labels, stats, cents;
@@ -175,6 +180,17 @@ public:
         return hits_.at<uint8_t>(cy, cx);
     }
 
+    /** Zamanla eski/hayalet izleri silmek için periyodik sönümleme (decay). */
+    void decay(uint8_t amount = 1) {
+        uint8_t* data = hits_.ptr<uint8_t>();
+        const int total = w_ * h_;
+        for (int i = 0; i < total; ++i) {
+            if (data[i] > 0) {
+                data[i] = (data[i] > amount) ? (data[i] - amount) : 0;
+            }
+        }
+    }
+
     /** Robot çevresindeki yerel (base_link) ızgarayı örnekler: hits >= thr olan hücreler 255. */
     void sample_local(double px, double py, double yaw, int n, float res, int thr, cv::Mat& out) const {
         out = cv::Mat(n, n, CV_8U, cv::Scalar(0));
@@ -183,6 +199,8 @@ public:
             double ly = (cy - n / 2) * res;
             for (int cx = 0; cx < n; ++cx) {
                 double lx = (cx - n / 2) * res;
+                // Robotun tam gövde alanındaki eski izlerin yerel haritaya kör engel basmasını engelle
+                if (std::abs(lx) <= 0.48 && std::abs(ly) <= 0.35) continue;
                 double wx = px + c * lx - s * ly;
                 double wy = py + s * lx + c * ly;
                 if (at_world(wx, wy) >= thr) out.at<uint8_t>(cy, cx) = 255;
