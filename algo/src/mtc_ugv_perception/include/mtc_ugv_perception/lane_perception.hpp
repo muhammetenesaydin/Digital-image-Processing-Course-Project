@@ -128,7 +128,23 @@ public:
                 double d = cam.depth_at_row(v);
                 int row_step = std::max(1, static_cast<int>(0.05 * cam.fy * cam.height / (d * d)));
                 int col_step = std::max(1, static_cast<int>(0.04 * cam.fx / d));
-                for (int x = bx; x < bx + bw; x += col_step) {
+
+                // Bu satırdaki bileşenin yatay genişliğini (metre) ölç:
+                // Gerçek şerit çizgisi incedir (<= 0.60m); güneşli zemin/engel yüzeyi gibi geniş blokları ele!
+                int x_min = bx + bw, x_max = bx - 1;
+                for (int x = bx; x < bx + bw; ++x) {
+                    if (labels.at<int>(y, x) == id) {
+                        if (x < x_min) x_min = x;
+                        if (x > x_max) x_max = x;
+                    }
+                }
+                const double run_width_m = (x_max >= x_min) ? ((x_max - x_min + 1) * d / cam.fx) : 0.0;
+                if (!blob && run_width_m > 0.60) {
+                    y += row_step;
+                    continue;
+                }
+
+                for (int x = std::max(bx, x_min); x <= x_max; x += col_step) {
                     if (labels.at<int>(y, x) != id) continue;
                     double px, py;
                     if (cam.pixel_to_base(x, v, px, py)) dst.emplace_back(static_cast<float>(px), static_cast<float>(py));

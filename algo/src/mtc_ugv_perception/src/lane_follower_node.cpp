@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <thread>
 #include <mutex>
+#include <atomic>
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/image.hpp"
@@ -26,6 +27,7 @@
 #include "mtc_ugv_navigation/slam_map.hpp"
 #include "mtc_ugv_navigation/costmap.hpp"
 #include "mtc_ugv_navigation/local_planner.hpp"
+#include "mtc_ugv_navigation/jev_client.hpp"
 #include "mtc_ugv_perception/lane_perception.hpp"
 
 using namespace std::chrono_literals;
@@ -81,6 +83,14 @@ public:
             camera_topic_, 1,
             std::bind(&LaneFollowerNode::image_callback, this, std::placeholders::_1));
 
+        pub_jev_decision_ = this->create_publisher<std_msgs::msg::String>(jev_topic_, 10);
+
+        if (jev_enabled_) {
+            jev_client_.configure(jev_host_, jev_port_, jev_path_, jev_model_);
+            jev_stop_.store(false);
+            jev_thread_ = std::thread(&LaneFollowerNode::jev_worker_loop, this);
+        }
+
         // Yayıncılar: Tek Birleşik Harita, Planlanan Yol, RViz Görselleştirme ve Kontrol
         pub_cmd_vel_ = this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
         pub_slam_map_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>("/map", 10);
@@ -104,6 +114,10 @@ public:
     }
 
     ~LaneFollowerNode() override {
+        jev_stop_.store(true);
+        if (jev_thread_.joinable()) {
+            jev_thread_.join();
+        }
         mav_.stop();
     }
 
@@ -158,6 +172,16 @@ private:
         // Kamera & Görüntü İşleme
         get_or_declare("white_val_min", white_val_min_, 170);
         get_or_declare("white_sat_max", white_sat_max_, 60);
+
+        // Jev AI Taktik Karar Entegrasyonu (Doğrudan C++ HTTP İstemcisi)
+        get_or_declare("jev_enabled", jev_enabled_, true);
+        get_or_declare("jev_host", jev_host_, std::string("127.0.0.1"));
+        get_or_declare("jev_port", jev_port_, 8090);
+        get_or_declare("jev_path", jev_path_, std::string("/v1/systemone"));
+        get_or_declare("jev_model", jev_model_, std::string("lostargon/Tiny-Jev"));
+        get_or_declare("jev_hz", jev_hz_, 4.0);
+        get_or_declare("jev_timeout_s", jev_timeout_s_, 2.0);
+        get_or_declare("jev_topic", jev_topic_, std::string("/jev/decision"));
 
         extractor_.white_val_min = white_val_min_;
         extractor_.white_sat_max = white_sat_max_;
@@ -416,8 +440,11 @@ private:
             cur_yaw = current_yaw_;
             cur_speed = current_speed_;
             if (odom_received_) {
-                lane_world_.sample_local(cur_x, cur_y, cur_yaw, 160, 0.1f, 1, lane_mask);
-                blob_world_.sample_local(cur_x, cur_y, cur_yaw, 160, 0.1f, 1, blob_mask);
+                lane_world_.sample_local(cur_x, cur_y, cur_yaw, 160, 0.1f, 3, lane_mask);
+                blob_world_.sample_local(cur_x, cur_y, cur_yaw, 160, 0.1f, 3, blob_mask);
+                if (slam_map_) {
+                    slam_map_->clear_robot_footprint(cur_x, cur_y, 0.55);
+                }
             }
         }
 
@@ -485,6 +512,8 @@ private:
 
         double min_obs_fwd = 999.0;       // Dar ön koridor (|y| <= 0.40m): DUR tetiklemesi için
         double min_obs_nose = 999.0;      // Dar burun koridoru (|y| <= 0.35m): DÖN çıkış kontrolü için
+        double min_obs_left = 15.0;       // Sol açıklık (Jev AI için)
+        double min_obs_right = 15.0;      // Sağ açıklık (Jev AI için)
         double nearest_obs_cte = 0.0;     // Engelin şerit merkezine göre konumu (+ sol, - sağ)
 
         for (const auto& p : local_lidar) {
@@ -506,6 +535,14 @@ private:
             if (p.x >= 0.50f && std::abs(p.y) <= 0.60f) {
                 min_obs_nose = std::min(min_obs_nose, static_cast<double>(p.x));
             }
+            if (p.x >= 0.45f && p.x <= 5.5f) {
+                const double dist = std::hypot(static_cast<double>(p.x), static_cast<double>(p.y));
+                if (p.y > 0.60f && p.y <= 3.0f) {
+                    min_obs_left = std::min(min_obs_left, dist);
+                } else if (p.y < -0.60f && p.y >= -3.0f) {
+                    min_obs_right = std::min(min_obs_right, dist);
+                }
+            }
         }
 
         // Engel ve şerit matrislerini planlayıcıya yükle
@@ -517,6 +554,19 @@ private:
 
         // Yolu planla (Geçmiş eğrilik k_prev_ ve koridor yönelimi ile)
         mtc_ugv_navigation::PlanResult plan = planner_->plan(k_prev_, target_yaw_rel, ref.nominal_k);
+
+        // C++ Jev arka plan thread'i için en güncel sensör özetini paylaş
+        {
+            std::lock_guard<std::mutex> lock(jev_mutex_);
+            jev_sensor_state_.front_m = min_obs_fwd;
+            jev_sensor_state_.nose_m = min_obs_nose;
+            jev_sensor_state_.left_m = min_obs_left;
+            jev_sensor_state_.right_m = min_obs_right;
+            jev_sensor_state_.obs_cte = nearest_obs_cte;
+            jev_sensor_state_.speed_mps = cur_speed;
+            jev_sensor_state_.planned_path_m = plan.clear;
+            jev_sensor_state_.has_scan = !local_lidar.empty() || odom_received_;
+        }
 
         // 3. PLANLANAN YOLU RViz2 İÇİN YAYINLA (/planned_path)
         nav_msgs::msg::Path path_msg;
@@ -581,20 +631,46 @@ private:
             return;
         }
 
+        // Jev AI kararının en güncel halini oku
+        std::string jev_maneuver = "follow_lane";
+        std::string jev_speed_mode = "normal";
+        bool jev_emergency = false;
+        double jev_rx_t = -100.0;
+        {
+            std::lock_guard<std::mutex> lock(data_mutex_);
+            jev_maneuver = jev_maneuver_;
+            jev_speed_mode = jev_speed_mode_;
+            jev_emergency = jev_emergency_;
+            jev_rx_t = jev_last_rx_t_;
+        }
+        const bool jev_active = jev_enabled_ && (t_now - jev_rx_t <= jev_timeout_s_);
+
         // --- ACİL KURTARMA DURUM MAKİNESİ ---
-        // Burun engele 1.45m yaklaştığında (tampona 0.9m pay) veya yol kapandığında devreye girer
-        const bool emergency_blocked = (min_obs_nose <= 1.45) || (plan.clear < 0.60);
+        // Burun engele 1.85m yaklaştığında veya yol kapandığında (veya Jev emergency_stop dediğinde) devreye girer
+        const bool jev_wants_stop = jev_active && (jev_emergency || jev_maneuver == "emergency_stop");
+        const bool emergency_blocked = (min_obs_nose <= 1.85) || (plan.clear < 0.75) || (jev_wants_stop && min_obs_fwd <= 2.30);
         const bool cooldown_done = (t_now - last_turn_end_t_ > 1.8);
 
         if (rec_state_ == 0 && emergency_blocked && cooldown_done) {
             // 1. ADIM: ACİL DUR!
-            rec_dir_ = (nearest_obs_cte <= 0.0) ? 1.0 : -1.0;  // Engelin açık tarafına kaçış (+1 SOL, -1 SAĞ)
+            if (jev_active && jev_maneuver == "pass_left") {
+                rec_dir_ = 1.0;
+            } else if (jev_active && jev_maneuver == "pass_right") {
+                rec_dir_ = -1.0;
+            } else {
+                rec_dir_ = (nearest_obs_cte <= 0.0) ? 1.0 : -1.0;  // Engelin açık tarafına kaçış (+1 SOL, -1 SAĞ)
+            }
             locked_obs_cte_ = nearest_obs_cte;
             rec_state_ = 1;
             rec_t0_ = t_now;
             RCLCPP_WARN(this->get_logger(),
                         "[1. ADIM: ACIL DUR] Burun engeli %.2fm / Yol: %.2fm -> Arac durduruluyor.",
                         min_obs_nose, plan.clear);
+        } else if (rec_state_ == 0 && jev_active && jev_maneuver == "reverse_recover" && cooldown_done) {
+            rec_dir_ = (nearest_obs_cte <= 0.0) ? 1.0 : -1.0;
+            rec_state_ = 2;
+            rec_t0_ = t_now;
+            RCLCPP_WARN(this->get_logger(), "[JEV AI] Geri kacis manevrasi tetiklendi.");
         } else if (rec_state_ == 1) {
             // 1. ADIM: DUR (0.35 saniye frenle ve geri kaçışa geç)
             if (t_now - rec_t0_ >= 0.35) {
@@ -623,35 +699,81 @@ private:
         double w_cmd = 0.0;      // rad/s (ROS isareti: + = SOL)
         std::string mode_name = "DEVAM ET";
 
+        // Kurtarma durum makinesi (DUR -> GERİ KAÇIŞ) her zaman önceliklidir ki araç engelde kilitlenmesin
         if (rec_state_ == 1) {
             // 1. ADIM: DUR
             mode_name = "DUR";
-            v_cmd = (cur_speed > 0.15) ? -0.40 : 0.0;
+            v_cmd = (cur_speed > 0.15) ? -0.60 : 0.0;
             w_cmd = 0.0;
         } else if (rec_state_ == 2) {
-            // 2. ADIM: GERİ MANEVRA (Geri giderken burnu engelden dışarı çevir)
-            mode_name = "GERI KACIS";
-            v_cmd = -0.45;
-            w_cmd = -rec_dir_ * 0.40;  // Geri giderken burnu açık tarafa yönlendir
+            // 2. ADIM: GERİ KAÇIŞ -> İlk 1.0s güçlü geri çekil, sonra yerinde açık tarafa dön
+            const double recov_elapsed = t_now - rec_t0_;
+            if (recov_elapsed < 1.0) {
+                mode_name = "GERI KACIS";
+                v_cmd = -0.85;
+                w_cmd = -rec_dir_ * 0.45;
+            } else {
+                mode_name = "YERINDE DON";
+                v_cmd = 0.0;
+                w_cmd = rec_dir_ * pivot_rate_;
+            }
+        } else if (jev_wants_stop) {
+            mode_name = "JEV: ACIL DUR";
+            v_cmd = (cur_speed > 0.15) ? -0.60 : 0.0;
+            w_cmd = 0.0;
         } else {
-            // 3. ADIM: DEVAM ET (Trajectory Rollout - Şerit içinde engelin yanından akıcı yayla geç)
+            // 3. ADIM: DEVAM ET (Trajectory Rollout + Jev AI Taktik Karar Katmanı)
             double sf = (plan.clear - 0.40) / 2.0;
             sf = std::min(1.0, std::max(0.35, sf));
             // Engele yaklaştıkça (1.8m ile 6.5m arası) kademeli güvenli hıza in ki kaza yapmadan dönsün
             if (min_obs_fwd < 6.5) {
-                const double d_ratio = std::min(1.0, std::max(0.35, (min_obs_fwd - 1.5) / 3.8));
+                const double d_ratio = std::min(1.0, std::max(0.30, (min_obs_fwd - 1.8) / 3.8));
                 sf = std::min(sf, d_ratio);
             }
 
             v_cmd = min_speed_ + (cruise_speed_ - min_speed_) * sf;
-            const double k_ratio = std::min(1.0, std::abs(plan.k) / planner_->params().k_max);
-            v_cmd *= (1.0 - 0.25 * k_ratio);  // virajda makul yavaşla
-            w_cmd = std::max(-max_yaw_rate_, std::min(max_yaw_rate_, plan.k * v_cmd));
-            k_prev_ = plan.k;
+            double effective_k = plan.k;
+
+            if (jev_active) {
+                if (jev_speed_mode == "cautious") {
+                    v_cmd = std::max(min_speed_, v_cmd * 0.75);
+                } else if (jev_speed_mode == "cruise") {
+                    v_cmd = std::min(cruise_speed_, v_cmd * 1.05);
+                }
+
+                if (jev_maneuver == "pass_left") {
+                    // Şerit sol sınırına zaten dayandıysa dışarı itme, DWA'nın içeri dönüşüne uy
+                    if (ref.cross_track_err < 1.8) {
+                        effective_k = std::min(planner_->params().k_max, std::max(effective_k + 0.35, 0.55));
+                        mode_name = "JEV: SOLDAN GEC";
+                    } else {
+                        mode_name = "JEV: SINIR KORUMA";
+                    }
+                    v_cmd = std::min(v_cmd, 0.90);
+                } else if (jev_maneuver == "pass_right") {
+                    // Şerit sağ sınırına zaten dayandıysa dışarı itme, DWA'nın içeri dönüşüne uy
+                    if (ref.cross_track_err > -1.8) {
+                        effective_k = std::max(-planner_->params().k_max, std::min(effective_k - 0.35, -0.55));
+                        mode_name = "JEV: SAGDAN GEC";
+                    } else {
+                        mode_name = "JEV: SINIR KORUMA";
+                    }
+                    v_cmd = std::min(v_cmd, 0.90);
+                } else {
+                    mode_name = "JEV: SERIT TAKIP";
+                }
+            }
+
+            const double k_ratio = std::min(1.0, std::abs(effective_k) / planner_->params().k_max);
+            v_cmd = std::max(min_speed_, v_cmd * (1.0 - 0.20 * k_ratio));
+            // Skid-steer araçta düşük hızda bile keskin dönebilmek için dönüş taban hızı >= 1.0 m/s alınır
+            const double turn_v = (min_obs_fwd < 5.0) ? std::max(v_cmd, 1.05) : v_cmd;
+            w_cmd = std::max(-max_yaw_rate_, std::min(max_yaw_rate_, effective_k * turn_v));
+            k_prev_ = effective_k;
 
             RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 500,
-                                 "[DEVAM ET] k: %.2f | Yol: %.2fm | v: %.2f m/s | w: %.2f rad/s | On Engel: %.2fm",
-                                 plan.k, plan.clear, v_cmd, w_cmd, min_obs_fwd);
+                                 "[%s] k: %.2f | Yol: %.2fm | v: %.2f m/s | w: %.2f rad/s | On Engel: %.2fm",
+                                 mode_name.c_str(), effective_k, plan.clear, v_cmd, w_cmd, min_obs_fwd);
         }
 
         // 5. GUIDED KOMUTU: thrust = hiz / WP_SPEED, MAVLink yaw rate: + = SAGA (ROS'un tersi)
@@ -664,6 +786,63 @@ private:
         pub_cmd_vel_->publish(twist);
 
         publish_status(mode_name, v_cmd, w_cmd);
+    }
+
+    void jev_worker_loop() {
+        const auto period = std::chrono::milliseconds(
+            static_cast<int>(1000.0 / std::max(0.5, jev_hz_)));
+        auto last_warn = std::chrono::steady_clock::now() - std::chrono::seconds(10);
+
+        RCLCPP_INFO(this->get_logger(),
+                    "[JEV C++] Arka plan karar thread'i basladi -> http://%s:%d%s (%s, %.1f Hz)",
+                    jev_host_.c_str(), jev_port_, jev_path_.c_str(), jev_model_.c_str(), jev_hz_);
+
+        while (!jev_stop_.load() && rclcpp::ok()) {
+            const auto loop_start = std::chrono::steady_clock::now();
+
+            mtc_ugv_navigation::JevSensorState st;
+            {
+                std::lock_guard<std::mutex> lock(jev_mutex_);
+                st = jev_sensor_state_;
+            }
+
+            if (st.has_scan) {
+                mtc_ugv_navigation::JevDecision dec;
+                if (jev_client_.query(st, dec, 1200) && dec.valid) {
+                    const double rx_t = this->get_clock()->now().seconds();
+                    {
+                        std::lock_guard<std::mutex> lock(data_mutex_);
+                        jev_maneuver_ = dec.maneuver;
+                        jev_speed_mode_ = dec.speed_mode;
+                        jev_emergency_ = dec.emergency;
+                        jev_last_rx_t_ = rx_t;
+                    }
+
+                    std_msgs::msg::String msg;
+                    msg.data = dec.summary_json;
+                    pub_jev_decision_->publish(msg);
+
+                    RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 1000,
+                                         "[JEV C++ %.0fms] manevra=%s | hiz=%s | acil=%s (on=%.2fm, sol=%.2fm, sag=%.2fm)",
+                                         dec.latency_ms, dec.maneuver.c_str(), dec.speed_mode.c_str(),
+                                         dec.emergency ? "EVET" : "HAYIR",
+                                         std::min(st.front_m, 15.0), st.left_m, st.right_m);
+                } else {
+                    const auto now_s = std::chrono::steady_clock::now();
+                    if (now_s - last_warn > std::chrono::seconds(4)) {
+                        last_warn = now_s;
+                        RCLCPP_WARN(this->get_logger(),
+                                    "[JEV C++] Sunucuya ulasilamadi (http://%s:%d%s). Guvenli C++ DWA yedeginde devam ediliyor.",
+                                    jev_host_.c_str(), jev_port_, jev_path_.c_str());
+                    }
+                }
+            }
+
+            const auto elapsed = std::chrono::steady_clock::now() - loop_start;
+            if (elapsed < period) {
+                std::this_thread::sleep_for(period - elapsed);
+            }
+        }
     }
 
     std::string camera_topic_;
@@ -743,6 +922,26 @@ private:
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr sub_odom_;
     rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr sub_img_;
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr sub_scan_;
+    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr pub_jev_decision_;
+
+    bool jev_enabled_{true};
+    std::string jev_host_{"127.0.0.1"};
+    int jev_port_{8090};
+    std::string jev_path_{"/v1/systemone"};
+    std::string jev_model_{"lostargon/Tiny-Jev"};
+    double jev_hz_{4.0};
+    double jev_timeout_s_{2.0};
+    std::string jev_topic_{"/jev/decision"};
+    std::string jev_maneuver_{"follow_lane"};
+    std::string jev_speed_mode_{"normal"};
+    bool jev_emergency_{false};
+    double jev_last_rx_t_{-100.0};
+
+    mtc_ugv_navigation::JevClient jev_client_;
+    mtc_ugv_navigation::JevSensorState jev_sensor_state_;
+    std::mutex jev_mutex_;
+    std::atomic<bool> jev_stop_{false};
+    std::thread jev_thread_;
 
     rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr pub_cmd_vel_;
     rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr pub_debug_img_;

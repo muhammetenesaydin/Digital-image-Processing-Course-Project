@@ -5,10 +5,7 @@
 # Yapılandırma: sim/rover_sim/config/rover_sim.rviz
 # ==============================================================================
 set -e
-ROOT_DIR="/home/enes/Desktop/UGV"
-if [ ! -d "$ROOT_DIR" ]; then
-    ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-fi
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "=================================================="
 echo ">>> [MTC UGV] RViz2 Görselleştirme Başlatılıyor..."

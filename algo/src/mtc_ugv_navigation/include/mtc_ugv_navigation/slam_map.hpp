@@ -136,8 +136,8 @@ public:
 
         msg.data.resize(log_odds_.size());
         for (size_t i = 0; i < log_odds_.size(); ++i) {
-            if (lane_grid_[i] >= 3) {
-                // Kamera tarafından en az 3 karede teyit edilen yol sınır çizgisi (Siyah)
+            if (lane_grid_[i] >= 6) {
+                // Kamera tarafından en az 6 karede teyit edilen gerçek ince yol sınır çizgisi (Siyah)
                 msg.data[i] = 100;
             } else if (std::abs(log_odds_[i]) < 0.05f) {
                 msg.data[i] = -1;  // bilinmiyor (gri)
@@ -186,6 +186,25 @@ public:
         size_t idx = static_cast<size_t>(cy) * width_ + cx;
         if (lane_grid_[idx] < 30) {
             lane_grid_[idx]++;
+        }
+    }
+
+    /** Aracın fiziksel olarak geçtiği alanda yanlış siyah şerit/engel izlerini temizler */
+    void clear_robot_footprint(double wx, double wy, double radius_m = 0.55) {
+        std::lock_guard<std::mutex> lock(map_mutex_);
+        int r_cx, r_cy;
+        if (!world_to_cell(wx, wy, r_cx, r_cy)) return;
+        const int r_cells = std::max(1, static_cast<int>(std::ceil(radius_m / resolution_)));
+        for (int dy = -r_cells; dy <= r_cells; ++dy) {
+            for (int dx = -r_cells; dx <= r_cells; ++dx) {
+                if (dx * dx + dy * dy > r_cells * r_cells) continue;
+                int cx = r_cx + dx;
+                int cy = r_cy + dy;
+                if (cx < 0 || cx >= width_ || cy < 0 || cy >= height_) continue;
+                size_t idx = static_cast<size_t>(cy) * width_ + cx;
+                lane_grid_[idx] = 0;
+                update_cell(cx, cy, -1.5f);
+            }
         }
     }
 
@@ -345,8 +364,8 @@ private:
         int cx = x0, cy = y0;
         while (cx != x1 || cy != y1) {
             size_t idx = static_cast<size_t>(cy) * width_ + cx;
-            // Zemindeki şerit çizgisini havadan geçen LiDAR ışını silmesin (en az 3 kare teyitli)
-            if (lane_grid_[idx] < 3) {
+            // Zemindeki şerit çizgisini havadan geçen LiDAR ışını silmesin (en az 6 kare teyitli)
+            if (lane_grid_[idx] < 6) {
                 update_cell(cx, cy, -0.4f);
             }
             int e2 = 2 * err;

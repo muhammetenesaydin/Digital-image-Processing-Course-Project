@@ -4,28 +4,26 @@ set -e
 # 1. Daima repo ana dizinine geç (alt klasörlerden çağrılsa bile güvenli)
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-# 2. Git deposu kontrolü ve ilklendirme
+TARGET_REMOTE="git@github.com:muhammetenesaydin/Digital-mage-Processing-Course-Project.git"
+
+# 2. Git deposu ve origin kontrolü
 if [ ! -d ".git" ]; then
     echo ">> Bu klasörde bir Git deposu bulunamadı. Başlatılıyor..."
     git init
     git branch -M main
-    
-    echo ""
-    read -rp "GitHub Repo SSH/HTTPS linkini girin (örn: git@github.com:...): " REMOTE_URL
-    if [ -n "$REMOTE_URL" ]; then
-        git remote add origin "$REMOTE_URL"
-        echo ">> Remote origin eklendi: $REMOTE_URL"
-    fi
+fi
+
+if ! git remote | grep -q "^origin$"; then
+    git remote add origin "$TARGET_REMOTE"
+    echo ">> Remote origin eklendi: $TARGET_REMOTE"
 else
-    if ! git remote | grep -q "^origin$"; then
-        echo ""
-        read -rp "origin adresi eksik. GitHub Repo SSH/HTTPS linkini girin: " REMOTE_URL
-        if [ -n "$REMOTE_URL" ]; then
-            git remote add origin "$REMOTE_URL"
-            echo ">> Remote origin eklendi: $REMOTE_URL"
-        fi
+    CURRENT_REMOTE=$(git remote get-url origin)
+    if [ "$CURRENT_REMOTE" != "$TARGET_REMOTE" ]; then
+        git remote set-url origin "$TARGET_REMOTE"
+        echo ">> Remote origin güncellendi: $TARGET_REMOTE"
     fi
 fi
+echo ">> Hedef Repo (origin): $(git remote get-url origin)"
 
 # 3. Branch Seçimi / Yönetimi (Commit yapılmadan ÖNCE belirlenir)
 CURRENT_BRANCH=$(git branch --show-current)
@@ -62,22 +60,21 @@ git add .
 
 # Commit edilecek değişiklik var mı kontrolü
 if git diff --cached --quiet; then
-    echo ">> Commit edilecek yeni bir değişiklik bulunmuyor. İşlem sonlandırıldı."
-    exit 0
+    echo ">> Commit edilecek yeni bir değişiklik bulunmuyor, mevcut commitler pushlanıyor..."
+else
+    echo ">> Eklenecek dosyalar:"
+    git status --short
+
+    # 5. Commit mesajını kullanıcıdan alma
+    echo ""
+    read -rp "Commit mesajını girin: " COMMIT_MSG
+    if [ -z "$COMMIT_MSG" ]; then
+        COMMIT_MSG="Update: $(date '+%Y-%m-%d %H:%M:%S')"
+        echo ">> Boş bırakıldı, varsayılan mesaj atandı: '$COMMIT_MSG'"
+    fi
+
+    git commit -m "$COMMIT_MSG"
 fi
-
-echo ">> Eklenecek dosyalar:"
-git status --short
-
-# 5. Commit mesajını kullanıcıdan alma
-echo ""
-read -rp "Commit mesajını girin: " COMMIT_MSG
-if [ -z "$COMMIT_MSG" ]; then
-    COMMIT_MSG="Update: $(date '+%Y-%m-%d %H:%M:%S')"
-    echo ">> Boş bırakıldı, varsayılan mesaj atandı: '$COMMIT_MSG'"
-fi
-
-git commit -m "$COMMIT_MSG"
 
 # 6. Remote kontrolü ve Güvenli Push
 if git remote | grep -q "^origin$"; then

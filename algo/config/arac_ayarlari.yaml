@@ -103,14 +103,31 @@
     # Kamera ROS konusu
     camera_topic: "/camera/image_raw"
 
-    # Beyaz şerit parlaklık (Value) alt eşiği (0-255)
-    white_val_min: 160
+    # Beyaz şerit parlaklık (Value) alt eşiği (0-255) — açık gri asfaltın şerit sanılmasını önler
+    white_val_min: 195
 
     # Beyaz şerit doygunluk (Saturation) üst eşiği (0-255)
-    white_sat_max: 65
+    white_sat_max: 45
 
     # --------------------------------------------------------------------------
     # 5. OTOPİLOT VE İLETİŞİM
     # --------------------------------------------------------------------------
     # ArduPilot SITL MAVLink UDP portu
     mav_port: 14551
+
+    # --------------------------------------------------------------------------
+    # 6. JEV AI TAKTİK KARAR ENTEGRASYONU (DOĞRUDAN C++ HTTP İSTEMCİSİ)
+    # --------------------------------------------------------------------------
+    # Jev AI karar mekanizmasını aktif et
+    jev_enabled: true
+    # Yerel Jev (/v1/systemone) sunucu adresi (Tiny-Jev: 8090, Ollama nimble: 11434)
+    jev_host: "127.0.0.1"
+    jev_port: 8090
+    jev_path: "/v1/systemone"
+    jev_model: "lostargon/Tiny-Jev"
+    # Saniyede kaç kez Jev AI'dan taktik karar alınacağı (Hz)
+    jev_hz: 4.0
+    # Jev kararının geçerlilik süresi (saniye). Süre aşılırsa güvenli C++ DWA'ya düşer
+    jev_timeout_s: 2.0
+    # Canlı kararların yayınlandığı ROS 2 konusu
+    jev_topic: "/jev/decision"

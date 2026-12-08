@@ -5,10 +5,7 @@
 #   ./durdur.sh         -> Süreçleri sonlandırır (konteyner açık kalır)
 #   ./durdur.sh --kapat -> Konteyneri de tamamen kapatır (docker compose down)
 # ==============================================================================
-ROOT_DIR="/home/enes/Desktop/UGV"
-if [ ! -d "$ROOT_DIR" ]; then
-    ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-fi
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "=================================================="
 echo ">>> [MTC UGV] Süreçler durduruluyor..."

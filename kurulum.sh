@@ -3,10 +3,7 @@
 # MTC UGV — Docker İmajı Derleme ve Ön Kontrol Betiği
 # Kullanım: ./kurulum.sh
 # ==============================================================================
-ROOT_DIR="/home/enes/Desktop/UGV"
-if [ ! -d "$ROOT_DIR" ]; then
-    ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-fi
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR/sim" || exit 1
 
 HATA=0

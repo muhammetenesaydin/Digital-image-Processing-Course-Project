@@ -6,10 +6,7 @@
 #   ./baslat.sh waypoint -> GPS / CSV Waypoint Takipçisi (waypoint_follower_node)
 # ==============================================================================
 set -e
-ROOT_DIR="/home/enes/Desktop/UGV"
-if [ ! -d "$ROOT_DIR" ]; then
-    ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-fi
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 NODE="lane_follower_node"
 if [ "$1" == "waypoint" ]; then
