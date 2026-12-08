@@ -607,6 +607,8 @@ private:
             was_guided_ = false;
             rec_state_ = 0;
             k_prev_ = 0.0;
+            v_smooth_ = 0.0;
+            w_smooth_ = 0.0;
             RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 3000,
                                  "[BEKLEME] Arac GUIDED modda degil (mod=%u). GUIDED'a alin -> otonom surus baslar.",
                                  static_cast<unsigned>(mav_.custom_mode()));
@@ -706,28 +708,27 @@ private:
             v_cmd = (cur_speed > 0.15) ? -0.60 : 0.0;
             w_cmd = 0.0;
         } else if (rec_state_ == 2) {
-            // 2. ADIM: GERİ KAÇIŞ -> İlk 1.0s güçlü geri çekil, sonra yerinde açık tarafa dön
+            // 2. ADIM: GERİ KAÇIŞ -> İlk 1.0s yumuşak geri çekil, sonra yerinde açık tarafa dön
             const double recov_elapsed = t_now - rec_t0_;
             if (recov_elapsed < 1.0) {
                 mode_name = "GERI KACIS";
-                v_cmd = -0.85;
-                w_cmd = -rec_dir_ * 0.45;
+                v_cmd = -0.60;
+                w_cmd = -rec_dir_ * 0.35;
             } else {
                 mode_name = "YERINDE DON";
                 v_cmd = 0.0;
-                w_cmd = rec_dir_ * pivot_rate_;
+                w_cmd = rec_dir_ * std::min(pivot_rate_, 0.65);
             }
         } else if (jev_wants_stop) {
             mode_name = "JEV: ACIL DUR";
-            v_cmd = (cur_speed > 0.15) ? -0.60 : 0.0;
+            v_cmd = (cur_speed > 0.15) ? -0.40 : 0.0;
             w_cmd = 0.0;
         } else {
-            // 3. ADIM: DEVAM ET (Trajectory Rollout + Jev AI Taktik Karar Katmanı)
+            // 3. ADIM: DEVAM ET (Trajectory Rollout + Yumuşak Orantılı Jev AI Karar Katmanı)
             double sf = (plan.clear - 0.40) / 2.0;
             sf = std::min(1.0, std::max(0.35, sf));
-            // Engele yaklaştıkça (1.8m ile 6.5m arası) kademeli güvenli hıza in ki kaza yapmadan dönsün
             if (min_obs_fwd < 6.5) {
-                const double d_ratio = std::min(1.0, std::max(0.30, (min_obs_fwd - 1.8) / 3.8));
+                const double d_ratio = std::min(1.0, std::max(0.35, (min_obs_fwd - 1.8) / 4.2));
                 sf = std::min(sf, d_ratio);
             }
 
@@ -735,46 +736,61 @@ private:
             double effective_k = plan.k;
 
             if (jev_active) {
+                // Engel mesafesine orantılı yumuşak kaçınma eğriliği (6m'de 0.18 -> 2m'de 0.46)
+                const double closeness = std::min(1.0, std::max(0.0, (6.0 - min_obs_fwd) / 4.0));
+                const double gentle_k = 0.18 + 0.28 * closeness;
+
                 if (jev_speed_mode == "cautious") {
-                    v_cmd = std::max(min_speed_, v_cmd * 0.75);
-                } else if (jev_speed_mode == "cruise") {
-                    v_cmd = std::min(cruise_speed_, v_cmd * 1.05);
+                    v_cmd = std::max(min_speed_, v_cmd * 0.78);
                 }
 
                 if (jev_maneuver == "pass_left") {
-                    // Şerit sol sınırına zaten dayandıysa dışarı itme, DWA'nın içeri dönüşüne uy
-                    if (ref.cross_track_err < 1.8) {
-                        effective_k = std::min(planner_->params().k_max, std::max(effective_k + 0.35, 0.55));
+                    // DWA şerit duvarından zaten sağa kaçıyorsa veya sol sınıra yakınsa dışarı itme
+                    if (ref.cross_track_err < 1.4 && plan.k > -0.35) {
+                        effective_k = std::min(planner_->params().k_max, std::max(effective_k, gentle_k));
                         mode_name = "JEV: SOLDAN GEC";
                     } else {
                         mode_name = "JEV: SINIR KORUMA";
                     }
-                    v_cmd = std::min(v_cmd, 0.90);
+                    v_cmd = std::min(v_cmd, 0.95);
                 } else if (jev_maneuver == "pass_right") {
-                    // Şerit sağ sınırına zaten dayandıysa dışarı itme, DWA'nın içeri dönüşüne uy
-                    if (ref.cross_track_err > -1.8) {
-                        effective_k = std::max(-planner_->params().k_max, std::min(effective_k - 0.35, -0.55));
+                    // DWA şerit duvarından zaten sola kaçıyorsa veya sağ sınıra yakınsa dışarı itme
+                    if (ref.cross_track_err > -1.4 && plan.k < 0.35) {
+                        effective_k = std::max(-planner_->params().k_max, std::min(effective_k, -gentle_k));
                         mode_name = "JEV: SAGDAN GEC";
                     } else {
                         mode_name = "JEV: SINIR KORUMA";
                     }
-                    v_cmd = std::min(v_cmd, 0.90);
+                    v_cmd = std::min(v_cmd, 0.95);
                 } else {
                     mode_name = "JEV: SERIT TAKIP";
                 }
             }
 
+            // Keskin virajlarda veya sınır korumasında yavaşlayıp tam dönüş yetkisi ver (dışarı taşmayı önler)
             const double k_ratio = std::min(1.0, std::abs(effective_k) / planner_->params().k_max);
-            v_cmd = std::max(min_speed_, v_cmd * (1.0 - 0.20 * k_ratio));
-            // Skid-steer araçta düşük hızda bile keskin dönebilmek için dönüş taban hızı >= 1.0 m/s alınır
-            const double turn_v = (min_obs_fwd < 5.0) ? std::max(v_cmd, 1.05) : v_cmd;
-            w_cmd = std::max(-max_yaw_rate_, std::min(max_yaw_rate_, effective_k * turn_v));
-            k_prev_ = effective_k;
+            const bool sharp_turn = (std::abs(effective_k) > 0.40) || (std::abs(target_yaw_rel) > 0.35);
+            v_cmd = std::max(min_speed_, v_cmd * (1.0 - (sharp_turn ? 0.50 : 0.20) * k_ratio));
+            if (sharp_turn) {
+                v_cmd = std::min(v_cmd, 0.75);
+            }
+            const double yaw_cap = sharp_turn ? max_yaw_rate_ : std::min(max_yaw_rate_, 0.75);
+            const double turn_v = sharp_turn ? std::max(v_cmd, 1.05) : std::max(v_cmd, 0.85);
+            w_cmd = std::max(-yaw_cap, std::min(yaw_cap, effective_k * turn_v));
+            k_prev_ = 0.50 * k_prev_ + 0.50 * effective_k;
 
             RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 500,
                                  "[%s] k: %.2f | Yol: %.2fm | v: %.2f m/s | w: %.2f rad/s | On Engel: %.2fm",
                                  mode_name.c_str(), effective_k, plan.clear, v_cmd, w_cmd, min_obs_fwd);
         }
+
+        // Hız ve direksiyon yumuşatma (keskin virajda daha seri tepki, düz yolda yumuşak)
+        const double max_dv = (rec_state_ == 1 || jev_wants_stop) ? 0.25 : 0.12;
+        const double max_dw = (std::abs(w_cmd) > 0.45) ? 0.14 : 0.08;
+        v_smooth_ += std::max(-max_dv, std::min(max_dv, v_cmd - v_smooth_));
+        w_smooth_ += std::max(-max_dw, std::min(max_dw, w_cmd - w_smooth_));
+        v_cmd = v_smooth_;
+        w_cmd = w_smooth_;
 
         // 5. GUIDED KOMUTU: thrust = hiz / WP_SPEED, MAVLink yaw rate: + = SAGA (ROS'un tersi)
         const float thrust = static_cast<float>(v_cmd / std::max(0.1, guided_wp_speed_));
@@ -912,6 +928,8 @@ private:
     std::unique_ptr<mtc_ugv_navigation::LocalPlanner> planner_;
     mtc_ugv_navigation::DriveLogic drive_logic_;
     double k_prev_{0.0};
+    double v_smooth_{0.0};
+    double w_smooth_{0.0};
     int rec_state_{0};      // 0=DEVAM ET, 1=DUR, 2=DON
     double rec_dir_{1.0};   // +1 sola, -1 saga
     double rec_t0_{0.0};

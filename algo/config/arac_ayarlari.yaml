@@ -126,7 +126,7 @@
     jev_path: "/v1/systemone"
     jev_model: "lostargon/Tiny-Jev"
     # Saniyede kaç kez Jev AI'dan taktik karar alınacağı (Hz)
-    jev_hz: 4.0
+    jev_hz: 10.0
     # Jev kararının geçerlilik süresi (saniye). Süre aşılırsa güvenli C++ DWA'ya düşer
     jev_timeout_s: 2.0
     # Canlı kararların yayınlandığı ROS 2 konusu
